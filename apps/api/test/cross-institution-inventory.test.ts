@@ -5329,6 +5329,31 @@ const FINANCE: Readonly<Record<string, Proof>> = {
       ),
     ]),
   ),
+  // Onur: mezun dizini (ON-253; DOM-KAY-050). Kanıt `enrollment-alumni-directory.test.ts`.
+  ...Object.fromEntries(
+    (
+      [
+        ['liste', 'GET /api/v1/prospects/alumni-directory', 'get(DIRECTORY, a.admin)'],
+        [
+          'liste',
+          'GET /api/v1/prospects/alumni-profiles/me/directory',
+          'get(OWN_DIRECTORY, linked)',
+        ],
+        [
+          'liste',
+          'PATCH /api/v1/prospects/alumni-profiles/me/directory-visibility',
+          "call('PATCH', VISIBILITY, linked",
+        ],
+      ] as const
+    ).map(([kind, key, marker]) => [
+      key,
+      proof(kind)(
+        'enrollment-alumni-directory.test.ts',
+        'başka kurumun mezunu dizinde yok; B tercihine yazılamaz, B değişmez',
+        marker,
+      ),
+    ]),
+  ),
 }
 
 /**

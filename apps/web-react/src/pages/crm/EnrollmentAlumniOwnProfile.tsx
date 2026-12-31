@@ -13,6 +13,7 @@ import {
   WithdrawForm,
   profileFacts,
 } from './EnrollmentAlumniProfileParts.tsx'
+import { EnrollmentAlumniOwnDirectory } from './EnrollmentAlumniOwnDirectory.tsx'
 
 /**
  * Mezun hesabının kendi profili (K-573): öğrenci "Ödemelerim" sayfasında, belgesinin yanında. Profil
@@ -76,6 +77,7 @@ export function EnrollmentAlumniOwnProfile() {
               Rızamı geri al
             </Button>
           )}
+          <EnrollmentAlumniOwnDirectory profile={profile} />
         </>
       ) : null}
     </section>

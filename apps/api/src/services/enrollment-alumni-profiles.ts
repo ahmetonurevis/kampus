@@ -14,6 +14,11 @@ import {
   visibleAlumniValues,
   type AlumniOptionalValues,
 } from '@kampus/school-core/lib/enrollment-alumni-profiles.ts'
+import {
+  ALUMNI_DIRECTORY_OFF,
+  planAlumniDirectoryPreference,
+  type AlumniDirectoryPreference,
+} from '@kampus/school-core/lib/enrollment-alumni-directory.ts'
 import { dayKey } from '@kampus/school-core/lib/format.ts'
 
 import type { Database } from '../db/client.ts'
@@ -62,8 +67,42 @@ const optionalValues = (profile: StoredAlumniProfile): AlumniOptionalValues => (
   city: profile.city,
 })
 
-const consentOf = (profile: StoredAlumniProfile) =>
+export const consentOf = (profile: StoredAlumniProfile) =>
   alumniConsentStatus({ givenAt: profile.consentGivenAt, withdrawnAt: profile.consentWithdrawnAt })
+
+/** Mezun dizini tercihi (DOM-KAY-050). */
+export const directoryPreferenceOf = (profile: StoredAlumniProfile): AlumniDirectoryPreference => ({
+  listed: profile.directoryListedAt !== null,
+  showOccupation: profile.directoryShowOccupation,
+  showCity: profile.directoryShowCity,
+  showEmail: profile.directoryShowEmail,
+})
+
+const DIRECTORY_COLUMNS = {
+  listed: 'directoryListedAt',
+  showOccupation: 'directoryShowOccupation',
+  showCity: 'directoryShowCity',
+  showEmail: 'directoryShowEmail',
+} as const satisfies Record<keyof AlumniDirectoryPreference, keyof AlumniProfileUpdate>
+
+/** Tercihin sütunları; görünme anı ilk seçimde konur, tercih düzenlenince korunur. */
+function directoryChanges(
+  profile: StoredAlumniProfile,
+  next: AlumniDirectoryPreference,
+  now: Date,
+): { changes: AlumniProfileUpdate; fields: string[] } {
+  const current = directoryPreferenceOf(profile)
+  const keys = Object.keys(DIRECTORY_COLUMNS) as (keyof AlumniDirectoryPreference)[]
+  return {
+    changes: {
+      directoryListedAt: next.listed ? (profile.directoryListedAt ?? now) : null,
+      directoryShowOccupation: next.showOccupation,
+      directoryShowCity: next.showCity,
+      directoryShowEmail: next.showEmail,
+    },
+    fields: keys.filter((key) => next[key] !== current[key]).map((key) => DIRECTORY_COLUMNS[key]),
+  }
+}
 
 function profileView(profile: StoredAlumniProfile) {
   const status = consentOf(profile)
@@ -84,6 +123,7 @@ function profileView(profile: StoredAlumniProfile) {
       withdrawnAt: iso(profile.consentWithdrawnAt),
     },
     ...visibleAlumniValues(status, optionalValues(profile)),
+    directory: { ...directoryPreferenceOf(profile), listedAt: iso(profile.directoryListedAt) },
     openedAt: profile.createdAt.toISOString(),
     version: profile.version,
   }
@@ -116,7 +156,10 @@ async function staffDetail(db: Database, ctx: ServiceContext, profile: StoredAlu
 }
 
 /** Mezun hesabının profili: öğrenci bağlantılarından birinin arşivlenmemiş profili. */
-async function selfProfile(db: Database, ctx: ServiceContext): Promise<StoredAlumniProfile | null> {
+export async function selfProfile(
+  db: Database,
+  ctx: ServiceContext,
+): Promise<StoredAlumniProfile | null> {
   const links = await listActorLinks(db, ctx.institutionId, ctx.actor.membershipId)
   const studentIds = links.filter((link) => link.kind === 'student').map((link) => link.recordId)
   const [profile] = await findAlumniProfilesByStudents(db, ctx.institutionId, studentIds)
@@ -394,7 +437,10 @@ export function recordAlumniConsentCommand(
   )
 }
 
-/** Rızayı geri al: isteğe bağlı alanlar boşaltılır; denetime silinen alanların adı yazılır. */
+/**
+ * Rızayı geri al: isteğe bağlı alanlar boşaltılır ve dizin tercihi sıfırlanır (DOM-KAY-050, K-575);
+ * denetime silinen alanların ve değişen tercihin adı yazılır.
+ */
 export function withdrawAlumniConsentCommand(
   ctx: ServiceContext,
   target: AlumniProfileTarget,
@@ -414,12 +460,14 @@ export function withdrawAlumniConsentCommand(
             consent: consentOf(profile),
             values: optionalValues(profile),
           })
+          const directory = directoryChanges(profile, ALUMNI_DIRECTORY_OFF, ctx.now)
           return {
             changes: {
               consentWithdrawnAt: ctx.now,
               ...Object.fromEntries(ALUMNI_OPTIONAL_FIELDS.map((field) => [field, null])),
+              ...directory.changes,
             },
-            fields: ['consentWithdrawnAt', ...cleared],
+            fields: ['consentWithdrawnAt', ...cleared, ...directory.fields],
           }
         },
       }),
@@ -447,5 +495,37 @@ export function updateAlumniProfileCommand(
           return { changes, fields: Object.keys(changes) }
         },
       }),
+  )
+}
+
+/**
+ * Mezunun kendi dizin tercihi (DOM-KAY-050; K-574, K-575): dizinde görünmek geçerli rıza ve reşit
+ * mezun ister (yaş bugüne göre, rıza kuralıyla aynı kaynaktan); dizinden çıkmak serbesttir ve alan
+ * seçimlerini kapatır. Denetim `alumni_profile.directory_update` (değişen tercih alanlarının adı).
+ */
+export function updateOwnAlumniDirectoryCommand(
+  ctx: ServiceContext,
+  input: unknown,
+  expectedVersion: number,
+  idempotency: IdempotencyRequest | null,
+): Promise<CommandResponse> {
+  return commandOn(
+    ctx,
+    { kind: 'self' },
+    'alumni_profile.directory_update',
+    expectedVersion,
+    idempotency,
+    async (tx, profile) => {
+      const facts = await learnerFactsOf(tx, ctx.institutionId, [profile.studentId])
+      return {
+        run: () => {
+          const next = planAlumniDirectoryPreference(input, {
+            consent: consentOf(profile),
+            giver: alumniConsentGiver(facts.get(profile.studentId) ?? {}, dayKey(ctx.now)),
+          })
+          return directoryChanges(profile, next, ctx.now)
+        },
+      }
+    },
   )
 }

@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  boolean,
   check,
   date,
   index,
@@ -32,6 +33,9 @@ const n = (value: number) => sql.raw(String(value))
  * olabilir; rıza geri alınınca boşaltılır (`alumni_profiles_consent_fields_check`). Rızanın son
  * verilişi (kim, hangi aydınlatma sürümü, kaydeden personel) satırdadır; geçmişi denetim
  * kaydındadır. `student_id` ve `consent_guardian_parent_id` `records` kimlikleridir.
+ * Mezun dizini tercihi (DOM-KAY-050; ON-253, K-574…K-576) rızaya bağımlıdır: dizinde görünme yalnız
+ * geçerli rızayla açık olabilir, kapalıyken alan seçimleri de kapalıdır
+ * (`alumni_profiles_directory_check`); rıza geri alınınca tercih sıfırlanır.
  */
 export const alumniProfiles = pgTable(
   'alumni_profiles',
@@ -66,6 +70,10 @@ export const alumniProfiles = pgTable(
     currentSchool: text('current_school'),
     // kvkk: K
     city: text('city'),
+    directoryListedAt: timestamp('directory_listed_at', { withTimezone: true }),
+    directoryShowOccupation: boolean('directory_show_occupation').notNull().default(false),
+    directoryShowCity: boolean('directory_show_city').notNull().default(false),
+    directoryShowEmail: boolean('directory_show_email').notNull().default(false),
     ...requiredColumns(),
   },
   (table) => [
@@ -74,6 +82,10 @@ export const alumniProfiles = pgTable(
       .on(table.institutionId, table.studentId)
       .where(sql`${table.archivedAt} is null`),
     index('alumni_profiles_graduation_year_idx').on(table.institutionId, table.graduationYear),
+    // Dizin sorgusu yalnız görünen kayıtları tarar (DOM-KAY-050).
+    index('alumni_profiles_directory_idx')
+      .on(table.institutionId, table.graduationYear)
+      .where(sql`${table.directoryListedAt} is not null and ${table.archivedAt} is null`),
     check(
       'alumni_profiles_graduation_year_check',
       sql`${table.graduationYear} between 1900 and 2200`,
@@ -98,6 +110,14 @@ export const alumniProfiles = pgTable(
       sql`(${table.consentGivenAt} is not null and ${table.consentWithdrawnAt} is null)
         or (${table.contactEmail} is null and ${table.contactPhone} is null and ${table.occupation} is null
           and ${table.currentSchool} is null and ${table.city} is null)`,
+    ),
+    // Dizinde görünme yalnız geçerli rızayla; dizin dışında alan seçimi yok.
+    check(
+      'alumni_profiles_directory_check',
+      sql`(${table.directoryListedAt} is null and not ${table.directoryShowOccupation}
+          and not ${table.directoryShowCity} and not ${table.directoryShowEmail})
+        or (${table.directoryListedAt} is not null and ${table.consentGivenAt} is not null
+          and ${table.consentWithdrawnAt} is null)`,
     ),
     check(
       'alumni_profiles_text_check',

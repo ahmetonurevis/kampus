@@ -41,6 +41,13 @@ const row = (overrides: Partial<AlumniProfileRow> = {}): AlumniProfileRow => ({
     withdrawnAt: null,
   },
   ...empty,
+  directory: {
+    listed: false,
+    listedAt: null,
+    showOccupation: false,
+    showCity: false,
+    showEmail: false,
+  },
   openedAt: '2026-06-26T08:00:00.000Z',
   version: 1,
   ...overrides,

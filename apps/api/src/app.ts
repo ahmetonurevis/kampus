@@ -71,6 +71,7 @@ import { registerFinanceStaffDeductionRoutes } from './routes/finance-staff-dedu
 import { registerFinancePayrollPeriodRoutes } from './routes/finance-payroll-periods.ts'
 import { registerFinanceBudgetDraftRoutes } from './routes/finance-budget-drafts.ts'
 import { registerEnrollmentAlumniDocumentRoutes } from './routes/enrollment-alumni-documents.ts'
+import { registerEnrollmentAlumniDirectoryRoutes } from './routes/enrollment-alumni-directory.ts'
 import { registerEnrollmentAlumniProfileRoutes } from './routes/enrollment-alumni-profiles.ts'
 import { registerFinanceMaterialSetRoutes } from './routes/finance-material-sets.ts'
 import { registerFinancePaidActivityRoutes } from './routes/finance-paid-activities.ts'
@@ -799,6 +800,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
   registerFinanceStaffSelfServiceRoutes(app, storage)
   registerFinanceHourlyLessonPayoutRoutes(app)
   registerEnrollmentAlumniProfileRoutes(app)
+  registerEnrollmentAlumniDirectoryRoutes(app)
   // Onur: kayıt ve finans sonu
   registerPlatformLateRoutes(app, storage)
 

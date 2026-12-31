@@ -412299,6 +412299,43 @@
                               "null"
                             ]
                           },
+                          "directory": {
+                            "type": "object",
+                            "properties": {
+                              "listed": {
+                                "type": "boolean",
+                                "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                              },
+                              "listedAt": {
+                                "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "showOccupation": {
+                                "type": "boolean",
+                                "description": "Dizinde meslek ve okul açık mı"
+                              },
+                              "showCity": {
+                                "type": "boolean",
+                                "description": "Dizinde şehir açık mı"
+                              },
+                              "showEmail": {
+                                "type": "boolean",
+                                "description": "Dizinde e-posta açık mı"
+                              }
+                            },
+                            "required": [
+                              "listed",
+                              "listedAt",
+                              "showOccupation",
+                              "showCity",
+                              "showEmail"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                          },
                           "openedAt": {
                             "type": "string",
                             "description": "Profilin açıldığı an (UTC)"
@@ -412324,6 +412361,7 @@
                           "occupation",
                           "currentSchool",
                           "city",
+                          "directory",
                           "openedAt",
                           "version"
                         ],
@@ -412753,6 +412791,43 @@
                                 "null"
                               ]
                             },
+                            "directory": {
+                              "type": "object",
+                              "properties": {
+                                "listed": {
+                                  "type": "boolean",
+                                  "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                                },
+                                "listedAt": {
+                                  "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "showOccupation": {
+                                  "type": "boolean",
+                                  "description": "Dizinde meslek ve okul açık mı"
+                                },
+                                "showCity": {
+                                  "type": "boolean",
+                                  "description": "Dizinde şehir açık mı"
+                                },
+                                "showEmail": {
+                                  "type": "boolean",
+                                  "description": "Dizinde e-posta açık mı"
+                                }
+                              },
+                              "required": [
+                                "listed",
+                                "listedAt",
+                                "showOccupation",
+                                "showCity",
+                                "showEmail"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                            },
                             "openedAt": {
                               "type": "string",
                               "description": "Profilin açıldığı an (UTC)"
@@ -412778,6 +412853,7 @@
                             "occupation",
                             "currentSchool",
                             "city",
+                            "directory",
                             "openedAt",
                             "version"
                           ],
@@ -413128,6 +413204,43 @@
                             "null"
                           ]
                         },
+                        "directory": {
+                          "type": "object",
+                          "properties": {
+                            "listed": {
+                              "type": "boolean",
+                              "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                            },
+                            "listedAt": {
+                              "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "showOccupation": {
+                              "type": "boolean",
+                              "description": "Dizinde meslek ve okul açık mı"
+                            },
+                            "showCity": {
+                              "type": "boolean",
+                              "description": "Dizinde şehir açık mı"
+                            },
+                            "showEmail": {
+                              "type": "boolean",
+                              "description": "Dizinde e-posta açık mı"
+                            }
+                          },
+                          "required": [
+                            "listed",
+                            "listedAt",
+                            "showOccupation",
+                            "showCity",
+                            "showEmail"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                        },
                         "openedAt": {
                           "type": "string",
                           "description": "Profilin açıldığı an (UTC)"
@@ -413153,6 +413266,7 @@
                         "occupation",
                         "currentSchool",
                         "city",
+                        "directory",
                         "openedAt",
                         "version"
                       ],
@@ -413446,6 +413560,43 @@
                             "null"
                           ]
                         },
+                        "directory": {
+                          "type": "object",
+                          "properties": {
+                            "listed": {
+                              "type": "boolean",
+                              "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                            },
+                            "listedAt": {
+                              "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "showOccupation": {
+                              "type": "boolean",
+                              "description": "Dizinde meslek ve okul açık mı"
+                            },
+                            "showCity": {
+                              "type": "boolean",
+                              "description": "Dizinde şehir açık mı"
+                            },
+                            "showEmail": {
+                              "type": "boolean",
+                              "description": "Dizinde e-posta açık mı"
+                            }
+                          },
+                          "required": [
+                            "listed",
+                            "listedAt",
+                            "showOccupation",
+                            "showCity",
+                            "showEmail"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                        },
                         "openedAt": {
                           "type": "string",
                           "description": "Profilin açıldığı an (UTC)"
@@ -413471,6 +413622,7 @@
                         "occupation",
                         "currentSchool",
                         "city",
+                        "directory",
                         "openedAt",
                         "version"
                       ],
@@ -413735,6 +413887,43 @@
                             "null"
                           ]
                         },
+                        "directory": {
+                          "type": "object",
+                          "properties": {
+                            "listed": {
+                              "type": "boolean",
+                              "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                            },
+                            "listedAt": {
+                              "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "showOccupation": {
+                              "type": "boolean",
+                              "description": "Dizinde meslek ve okul açık mı"
+                            },
+                            "showCity": {
+                              "type": "boolean",
+                              "description": "Dizinde şehir açık mı"
+                            },
+                            "showEmail": {
+                              "type": "boolean",
+                              "description": "Dizinde e-posta açık mı"
+                            }
+                          },
+                          "required": [
+                            "listed",
+                            "listedAt",
+                            "showOccupation",
+                            "showCity",
+                            "showEmail"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                        },
                         "openedAt": {
                           "type": "string",
                           "description": "Profilin açıldığı an (UTC)"
@@ -413803,6 +413992,7 @@
                         "occupation",
                         "currentSchool",
                         "city",
+                        "directory",
                         "openedAt",
                         "version",
                         "consentGiver",
@@ -414160,6 +414350,43 @@
                             "null"
                           ]
                         },
+                        "directory": {
+                          "type": "object",
+                          "properties": {
+                            "listed": {
+                              "type": "boolean",
+                              "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                            },
+                            "listedAt": {
+                              "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "showOccupation": {
+                              "type": "boolean",
+                              "description": "Dizinde meslek ve okul açık mı"
+                            },
+                            "showCity": {
+                              "type": "boolean",
+                              "description": "Dizinde şehir açık mı"
+                            },
+                            "showEmail": {
+                              "type": "boolean",
+                              "description": "Dizinde e-posta açık mı"
+                            }
+                          },
+                          "required": [
+                            "listed",
+                            "listedAt",
+                            "showOccupation",
+                            "showCity",
+                            "showEmail"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                        },
                         "openedAt": {
                           "type": "string",
                           "description": "Profilin açıldığı an (UTC)"
@@ -414228,6 +414455,7 @@
                         "occupation",
                         "currentSchool",
                         "city",
+                        "directory",
                         "openedAt",
                         "version",
                         "consentGiver",
@@ -414556,6 +414784,43 @@
                             "null"
                           ]
                         },
+                        "directory": {
+                          "type": "object",
+                          "properties": {
+                            "listed": {
+                              "type": "boolean",
+                              "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                            },
+                            "listedAt": {
+                              "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "showOccupation": {
+                              "type": "boolean",
+                              "description": "Dizinde meslek ve okul açık mı"
+                            },
+                            "showCity": {
+                              "type": "boolean",
+                              "description": "Dizinde şehir açık mı"
+                            },
+                            "showEmail": {
+                              "type": "boolean",
+                              "description": "Dizinde e-posta açık mı"
+                            }
+                          },
+                          "required": [
+                            "listed",
+                            "listedAt",
+                            "showOccupation",
+                            "showCity",
+                            "showEmail"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                        },
                         "openedAt": {
                           "type": "string",
                           "description": "Profilin açıldığı an (UTC)"
@@ -414624,6 +414889,7 @@
                         "occupation",
                         "currentSchool",
                         "city",
+                        "directory",
                         "openedAt",
                         "version",
                         "consentGiver",
@@ -414929,6 +415195,43 @@
                             "null"
                           ]
                         },
+                        "directory": {
+                          "type": "object",
+                          "properties": {
+                            "listed": {
+                              "type": "boolean",
+                              "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                            },
+                            "listedAt": {
+                              "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "showOccupation": {
+                              "type": "boolean",
+                              "description": "Dizinde meslek ve okul açık mı"
+                            },
+                            "showCity": {
+                              "type": "boolean",
+                              "description": "Dizinde şehir açık mı"
+                            },
+                            "showEmail": {
+                              "type": "boolean",
+                              "description": "Dizinde e-posta açık mı"
+                            }
+                          },
+                          "required": [
+                            "listed",
+                            "listedAt",
+                            "showOccupation",
+                            "showCity",
+                            "showEmail"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                        },
                         "openedAt": {
                           "type": "string",
                           "description": "Profilin açıldığı an (UTC)"
@@ -414997,10 +415300,872 @@
                         "occupation",
                         "currentSchool",
                         "city",
+                        "directory",
                         "openedAt",
                         "version",
                         "consentGiver",
                         "guardians"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-directory": {
+      "get": {
+        "operationId": "listAlumniDirectory",
+        "summary": "Mezun dizini",
+        "tags": [
+          "prospects"
+        ],
+        "description": "En yeni mezuniyet önce, sonra ada göre; `q` adda arar, mezuniyet yılı, şehir ve meslekle süzülür. Yalnız dizinde görünmeyi seçmiş, geçerli rızası olan reşit mezunlar; her satırda yalnız mezunun açtığı alanlar (meslek ve okul, şehir, e-posta) dolu, telefon hiç dönmez. Şehir ve meslek süzgeci yalnız o alanı açan mezunlarda arar. Okuma denetime yazılmaz. `Accept: text/csv` ile aynı süzgeçle döküm iner (sayfalama yok, en çok 10.000 satır, `;` ayırıcı, UTF-8 BOM, formül kaçışı, yalnız görünen alanlar): yalnız `yonetici` (diğerleri 403), taze oturum ister (eskiyse 403 `reauthentication_required`), kullanıcı başına 10/dk, denetim `alumni_directory.export`. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.",
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "description": "Sayfa numarası"
+          },
+          {
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "description": "Sayfa boyutu (≤ 100)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Adda arama"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "in": "query",
+            "name": "graduationYear",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "description": "Şehirde arama (yalnız şehrini açan mezunlarda)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "occupation",
+            "required": false,
+            "description": "Meslekte ya da okulda arama (yalnız bunları açan mezunlarda)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "description": "Ad soyad",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "graduationYear": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "Mezuniyet yılı"
+                          },
+                          "occupation": {
+                            "description": "Meslek; mezun açmadıysa boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "currentSchool": {
+                            "description": "Devam ettiği okul; mezun açmadıysa boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "city": {
+                            "description": "Şehir; mezun açmadıysa boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "email": {
+                            "description": "Güncel e-posta; mezun açmadıysa boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "profileId": {
+                            "type": "string"
+                          },
+                          "studentId": {
+                            "type": "string"
+                          },
+                          "schoolNumber": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "graduationYear",
+                          "occupation",
+                          "currentSchool",
+                          "city",
+                          "email",
+                          "profileId",
+                          "studentId",
+                          "schoolNumber"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-profiles/me/directory": {
+      "get": {
+        "operationId": "listOwnAlumniDirectory",
+        "summary": "Mezun dizini (mezunun görünümü)",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Mezun yalnız kendisi dizinde görünüyorsa diğer görünen mezunları görür (kendisi dahil); dizinde görünmeyen mezun 403 `alumni_directory_not_listed`, mezun profili olmayan hesap 404. Satırlar kimlik ve okul numarası taşımaz; toplu dışa aktarım yoktur. Sıra ve süzgeçler personel diziniyle aynıdır. Yalnız dizinde görünmeyi seçmiş, geçerli rızası olan reşit mezunlar; her satırda yalnız mezunun açtığı alanlar (meslek ve okul, şehir, e-posta) dolu, telefon hiç dönmez. Şehir ve meslek süzgeci yalnız o alanı açan mezunlarda arar. Okuma denetime yazılmaz. Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.",
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "description": "Sayfa numarası"
+          },
+          {
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "description": "Sayfa boyutu (≤ 100)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Adda arama"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "in": "query",
+            "name": "graduationYear",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "description": "Şehirde arama (yalnız şehrini açan mezunlarda)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "occupation",
+            "required": false,
+            "description": "Meslekte ya da okulda arama (yalnız bunları açan mezunlarda)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "description": "Ad soyad",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "graduationYear": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "Mezuniyet yılı"
+                          },
+                          "occupation": {
+                            "description": "Meslek; mezun açmadıysa boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "currentSchool": {
+                            "description": "Devam ettiği okul; mezun açmadıysa boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "city": {
+                            "description": "Şehir; mezun açmadıysa boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "email": {
+                            "description": "Güncel e-posta; mezun açmadıysa boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "graduationYear",
+                          "occupation",
+                          "currentSchool",
+                          "city",
+                          "email"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-profiles/me/directory-visibility": {
+      "patch": {
+        "operationId": "updateOwnAlumniDirectoryVisibility",
+        "summary": "Mezun dizini tercihimi kaydet",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Dizinde görünme (`listed`, varsayılan kapalı) ve dizinde açılacak alanlar (`showOccupation` meslek ve okul, `showCity`, `showEmail`; gönderilmeyen alan kapalı). Ad-soyad ve mezuniyet yılı dizinde görünmenin asgarisidir. Görünmek geçerli rıza ister (yoksa 422 `alumni_consent_required`); 18 yaş altı ya da yaşı kayıtlı olmayan mezun 422 `alumni_directory_minor` (K-574). Dizinden çıkmak (`listed: false`) her zaman serbesttir ve alan seçimlerini kapatır; rıza geri alınınca tercih kendiliğinden sıfırlanır. Mezun profili yoksa 404. Denetim `alumni_profile.directory_update` (alan adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "listed": {
+                    "type": "boolean"
+                  },
+                  "showOccupation": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "showCity": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "showEmail": {
+                    "default": false,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "listed"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "studentId": {
+                          "type": "string"
+                        },
+                        "studentName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "schoolNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "graduationYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Mezuniyet yılı (Europe/Istanbul)"
+                        },
+                        "graduationDate": {
+                          "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastClassName": {
+                          "description": "Mezuniyet anındaki son sınıf/şube",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "consent": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "given",
+                                "withdrawn"
+                              ]
+                            },
+                            "givenAt": {
+                              "description": "Rızanın son verildiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "givenBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "self",
+                                    "guardian"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "guardianParentId": {
+                              "description": "Veli rızasında rızayı veren veli kaydı",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "noticeVersion": {
+                              "description": "Rıza anında gösterilen aydınlatma sürümü",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "withdrawnAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "givenAt",
+                            "givenBy",
+                            "guardianParentId",
+                            "noticeVersion",
+                            "withdrawnAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "contactEmail": {
+                          "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "contactPhone": {
+                          "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "occupation": {
+                          "description": "Meslek; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "currentSchool": {
+                          "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "description": "Şehir; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "directory": {
+                          "type": "object",
+                          "properties": {
+                            "listed": {
+                              "type": "boolean",
+                              "description": "Mezun dizinde görünmeyi seçti mi (varsayılan kapalı)"
+                            },
+                            "listedAt": {
+                              "description": "Dizinde görünmeyi seçtiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "showOccupation": {
+                              "type": "boolean",
+                              "description": "Dizinde meslek ve okul açık mı"
+                            },
+                            "showCity": {
+                              "type": "boolean",
+                              "description": "Dizinde şehir açık mı"
+                            },
+                            "showEmail": {
+                              "type": "boolean",
+                              "description": "Dizinde e-posta açık mı"
+                            }
+                          },
+                          "required": [
+                            "listed",
+                            "listedAt",
+                            "showOccupation",
+                            "showCity",
+                            "showEmail"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır"
+                        },
+                        "openedAt": {
+                          "type": "string",
+                          "description": "Profilin açıldığı an (UTC)"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için kayıt sürümü"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "studentId",
+                        "studentName",
+                        "schoolNumber",
+                        "graduationYear",
+                        "graduationDate",
+                        "lastClassName",
+                        "consent",
+                        "contactEmail",
+                        "contactPhone",
+                        "occupation",
+                        "currentSchool",
+                        "city",
+                        "directory",
+                        "openedAt",
+                        "version"
                       ],
                       "additionalProperties": false
                     }

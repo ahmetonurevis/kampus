@@ -107,6 +107,8 @@ export const PROSPECT_SOURCES = [
   'Bursluluk sınavı',
   'Sosyal medya',
   'Kurumsal anlaşma',
+  // Tanıtım günü katılımcısından açılan aday (DOM-KAY-046).
+  'Tanıtım günü',
 ] as const
 export type ProspectSource = (typeof PROSPECT_SOURCES)[number]
 const REFERRAL_SOURCE = 'Veli referansı' satisfies ProspectSource

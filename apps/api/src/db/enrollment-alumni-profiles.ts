@@ -157,6 +157,62 @@ export async function listStudentsWithoutProfile(
     .limit(limit)
 }
 
+export interface AlumniDirectoryQuery {
+  page: number
+  pageSize: number
+  q?: string | undefined
+  graduationYear?: number | undefined
+  city?: string | undefined
+  occupation?: string | undefined
+}
+
+const contains = (expression: SQL, value: string) =>
+  sql`strpos(${foldSql(sql`coalesce(${expression}, '')`)}, ${foldSearch(value.trim())}) > 0`
+
+/**
+ * Mezun dizini (DOM-KAY-050; ON-253): dizinde görünmeyi seçmiş ve geçerli rızası olan profiller,
+ * en yeni mezuniyet önce, sonra ada göre (`alumni_profiles_directory_idx`). Şehir ve meslek
+ * süzgeçleri yalnız mezunun açtığı alanda arar; kapalı alan üzerinden kayıt bulunmaz (değer sızmaz).
+ * Reşitlik denetimi sayfa satırlarında serviste yapılır.
+ */
+export async function listAlumniDirectory(
+  db: Database,
+  institutionId: string,
+  query: AlumniDirectoryQuery,
+): Promise<{ items: StoredAlumniProfile[]; total: number }> {
+  const filters: (SQL | undefined)[] = [
+    ofInstitution(institutionId),
+    isNull(t.archivedAt),
+    isNotNull(t.directoryListedAt),
+    isNotNull(t.consentGivenAt),
+    isNull(t.consentWithdrawnAt),
+  ]
+  if (query.q !== undefined && query.q.trim() !== '') filters.push(contains(studentName, query.q))
+  if (query.graduationYear !== undefined) filters.push(eq(t.graduationYear, query.graduationYear))
+  if (query.city !== undefined && query.city.trim() !== '')
+    filters.push(and(eq(t.directoryShowCity, true), contains(sql`${t.city}`, query.city)))
+  if (query.occupation !== undefined && query.occupation.trim() !== '')
+    filters.push(
+      and(
+        eq(t.directoryShowOccupation, true),
+        sql`(${contains(sql`${t.occupation}`, query.occupation)}
+          or ${contains(sql`${t.currentSchool}`, query.occupation)})`,
+      ),
+    )
+  const where = and(...filters)
+  const [totalRow] = await db
+    .select({ total: count() })
+    .from(t)
+    .leftJoin(records, studentJoin)
+    .where(where)
+  const rows = await selectProfiles(db)
+    .where(where)
+    .orderBy(desc(t.graduationYear), asc(studentName), asc(t.id))
+    .limit(query.pageSize)
+    .offset((query.page - 1) * query.pageSize)
+  return { items: rows, total: totalRow?.total ?? 0 }
+}
+
 export interface NewAlumniProfile {
   id: string
   studentId: string
@@ -202,6 +258,10 @@ export type AlumniProfileUpdate = Partial<
     | 'occupation'
     | 'currentSchool'
     | 'city'
+    | 'directoryListedAt'
+    | 'directoryShowOccupation'
+    | 'directoryShowCity'
+    | 'directoryShowEmail'
   >
 >
 

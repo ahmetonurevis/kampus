@@ -18592,6 +18592,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/prospects/alumni-directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mezun dizini
+         * @description En yeni mezuniyet önce, sonra ada göre; `q` adda arar, mezuniyet yılı, şehir ve meslekle süzülür. Yalnız dizinde görünmeyi seçmiş, geçerli rızası olan reşit mezunlar; her satırda yalnız mezunun açtığı alanlar (meslek ve okul, şehir, e-posta) dolu, telefon hiç dönmez. Şehir ve meslek süzgeci yalnız o alanı açan mezunlarda arar. Okuma denetime yazılmaz. `Accept: text/csv` ile aynı süzgeçle döküm iner (sayfalama yok, en çok 10.000 satır, `;` ayırıcı, UTF-8 BOM, formül kaçışı, yalnız görünen alanlar): yalnız `yonetici` (diğerleri 403), taze oturum ister (eskiyse 403 `reauthentication_required`), kullanıcı başına 10/dk, denetim `alumni_directory.export`. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.
+         */
+        get: operations["listAlumniDirectory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/alumni-profiles/me/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mezun dizini (mezunun görünümü)
+         * @description Mezun yalnız kendisi dizinde görünüyorsa diğer görünen mezunları görür (kendisi dahil); dizinde görünmeyen mezun 403 `alumni_directory_not_listed`, mezun profili olmayan hesap 404. Satırlar kimlik ve okul numarası taşımaz; toplu dışa aktarım yoktur. Sıra ve süzgeçler personel diziniyle aynıdır. Yalnız dizinde görünmeyi seçmiş, geçerli rızası olan reşit mezunlar; her satırda yalnız mezunun açtığı alanlar (meslek ve okul, şehir, e-posta) dolu, telefon hiç dönmez. Şehir ve meslek süzgeci yalnız o alanı açan mezunlarda arar. Okuma denetime yazılmaz. Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.
+         */
+        get: operations["listOwnAlumniDirectory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/alumni-profiles/me/directory-visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Mezun dizini tercihimi kaydet
+         * @description Dizinde görünme (`listed`, varsayılan kapalı) ve dizinde açılacak alanlar (`showOccupation` meslek ve okul, `showCity`, `showEmail`; gönderilmeyen alan kapalı). Ad-soyad ve mezuniyet yılı dizinde görünmenin asgarisidir. Görünmek geçerli rıza ister (yoksa 422 `alumni_consent_required`); 18 yaş altı ya da yaşı kayıtlı olmayan mezun 422 `alumni_directory_minor` (K-574). Dizinden çıkmak (`listed: false`) her zaman serbesttir ve alan seçimlerini kapatır; rıza geri alınınca tercih kendiliğinden sıfırlanır. Mezun profili yoksa 404. Denetim `alumni_profile.directory_update` (alan adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.
+         */
+        patch: operations["updateOwnAlumniDirectoryVisibility"];
+        trace?: never;
+    };
     "/api/v1/questions": {
         parameters: {
             query?: never;
@@ -193054,6 +193114,19 @@ export interface operations {
                             currentSchool: string | null;
                             /** @description Şehir; yalnız geçerli rızayla dolu */
                             city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
                             /** @description Profilin açıldığı an (UTC) */
                             openedAt: string;
                             /** @description `If-Match` için kayıt sürümü */
@@ -193295,6 +193368,19 @@ export interface operations {
                             currentSchool: string | null;
                             /** @description Şehir; yalnız geçerli rızayla dolu */
                             city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
                             /** @description Profilin açıldığı an (UTC) */
                             openedAt: string;
                             /** @description `If-Match` için kayıt sürümü */
@@ -193441,6 +193527,19 @@ export interface operations {
                             currentSchool: string | null;
                             /** @description Şehir; yalnız geçerli rızayla dolu */
                             city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
                             /** @description Profilin açıldığı an (UTC) */
                             openedAt: string;
                             /** @description `If-Match` için kayıt sürümü */
@@ -193581,6 +193680,19 @@ export interface operations {
                             currentSchool: string | null;
                             /** @description Şehir; yalnız geçerli rızayla dolu */
                             city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
                             /** @description Profilin açıldığı an (UTC) */
                             openedAt: string;
                             /** @description `If-Match` için kayıt sürümü */
@@ -193714,6 +193826,19 @@ export interface operations {
                             currentSchool: string | null;
                             /** @description Şehir; yalnız geçerli rızayla dolu */
                             city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
                             /** @description Profilin açıldığı an (UTC) */
                             openedAt: string;
                             /** @description `If-Match` için kayıt sürümü */
@@ -193874,6 +193999,19 @@ export interface operations {
                             currentSchool: string | null;
                             /** @description Şehir; yalnız geçerli rızayla dolu */
                             city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
                             /** @description Profilin açıldığı an (UTC) */
                             openedAt: string;
                             /** @description `If-Match` için kayıt sürümü */
@@ -194034,6 +194172,19 @@ export interface operations {
                             currentSchool: string | null;
                             /** @description Şehir; yalnız geçerli rızayla dolu */
                             city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
                             /** @description Profilin açıldığı an (UTC) */
                             openedAt: string;
                             /** @description `If-Match` için kayıt sürümü */
@@ -194188,6 +194339,19 @@ export interface operations {
                             currentSchool: string | null;
                             /** @description Şehir; yalnız geçerli rızayla dolu */
                             city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
                             /** @description Profilin açıldığı an (UTC) */
                             openedAt: string;
                             /** @description `If-Match` için kayıt sürümü */
@@ -194204,6 +194368,410 @@ export interface operations {
                                 custody: "full" | "joint" | "none";
                                 contactRestricted: boolean;
                             }[];
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listAlumniDirectory: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                /** @description Adda arama */
+                q?: string;
+                graduationYear?: number;
+                /** @description Şehirde arama (yalnız şehrini açan mezunlarda) */
+                city?: string;
+                /** @description Meslekte ya da okulda arama (yalnız bunları açan mezunlarda) */
+                occupation?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @description Ad soyad */
+                            name: string | null;
+                            /** @description Mezuniyet yılı */
+                            graduationYear: number;
+                            /** @description Meslek; mezun açmadıysa boş */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; mezun açmadıysa boş */
+                            currentSchool: string | null;
+                            /** @description Şehir; mezun açmadıysa boş */
+                            city: string | null;
+                            /** @description Güncel e-posta; mezun açmadıysa boş */
+                            email: string | null;
+                            profileId: string;
+                            studentId: string;
+                            schoolNumber: string | null;
+                        }[];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listOwnAlumniDirectory: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                /** @description Adda arama */
+                q?: string;
+                graduationYear?: number;
+                /** @description Şehirde arama (yalnız şehrini açan mezunlarda) */
+                city?: string;
+                /** @description Meslekte ya da okulda arama (yalnız bunları açan mezunlarda) */
+                occupation?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @description Ad soyad */
+                            name: string | null;
+                            /** @description Mezuniyet yılı */
+                            graduationYear: number;
+                            /** @description Meslek; mezun açmadıysa boş */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; mezun açmadıysa boş */
+                            currentSchool: string | null;
+                            /** @description Şehir; mezun açmadıysa boş */
+                            city: string | null;
+                            /** @description Güncel e-posta; mezun açmadıysa boş */
+                            email: string | null;
+                        }[];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateOwnAlumniDirectoryVisibility: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    listed: boolean;
+                    /** @default false */
+                    showOccupation?: boolean;
+                    /** @default false */
+                    showCity?: boolean;
+                    /** @default false */
+                    showEmail?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Mezun dizini tercihi (DOM-KAY-050); rıza geri alınınca sıfırlanır */
+                            directory: {
+                                /** @description Mezun dizinde görünmeyi seçti mi (varsayılan kapalı) */
+                                listed: boolean;
+                                /** @description Dizinde görünmeyi seçtiği an (UTC) */
+                                listedAt: string | null;
+                                /** @description Dizinde meslek ve okul açık mı */
+                                showOccupation: boolean;
+                                /** @description Dizinde şehir açık mı */
+                                showCity: boolean;
+                                /** @description Dizinde e-posta açık mı */
+                                showEmail: boolean;
+                            };
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
                         };
                     };
                 };

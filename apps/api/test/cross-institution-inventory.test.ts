@@ -5259,6 +5259,41 @@ const FINANCE: Readonly<Record<string, Proof>> = {
       ),
     ]),
   ),
+  // Onur: aday hatırlatma dizisi, aday zaman çizelgesi ve adım iptali (ON-138; DOM-KAY-048).
+  ...Object.fromEntries(
+    (
+      [
+        ['liste', 'GET /api/v1/prospects/reminder-sequences', "call('GET', BASE, a.admin)"],
+        [
+          'gövde',
+          'POST /api/v1/prospects/reminder-sequences',
+          '{ ...CONTACTED, institutionId: b.id }',
+        ],
+        [
+          'kayıt',
+          'PATCH /api/v1/prospects/reminder-sequences/:sequenceId',
+          '`${BASE}/${String(bSeq.id)}`',
+        ],
+        [
+          'kayıt',
+          'GET /api/v1/prospects/:prospectId/reminders',
+          '`/api/v1/prospects/${bProspect.id}/reminders`',
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/:prospectId/reminders/:reminderId/cancel',
+          '`/api/v1/prospects/${bProspect.id}/reminders/${bReminder.id}/cancel`',
+        ],
+      ] as const
+    ).map(([kind, key, marker]) => [
+      key,
+      proof(kind)(
+        'prospect-reminders.test.ts',
+        'DOM-KAY-048: başka kurumun dizisi, adayı ve adımı 404',
+        marker,
+      ),
+    ]),
+  ),
 }
 
 /**

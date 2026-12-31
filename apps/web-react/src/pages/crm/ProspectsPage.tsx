@@ -35,6 +35,7 @@ import type { NavPage } from '@/lib/navigation.ts'
 import { ProspectCampaignFunnelSection } from './ProspectCampaignFunnelSection.tsx'
 import { ProspectCampaignsSection } from './ProspectCampaignsSection.tsx'
 import { ProspectOpenDaysSection } from './ProspectOpenDaysSection.tsx'
+import { ProspectReminderSequencesSection } from './ProspectReminderSequencesSection.tsx'
 import { ProspectScholarshipExamsSection } from './ProspectScholarshipExamsSection.tsx'
 import { ProspectDocumentGapsSection } from './ProspectDocumentGapsSection.tsx'
 import { gapBadgeLabel, gapCounts } from './prospect-documents.ts'
@@ -76,6 +77,8 @@ const CAMPAIGN_VIEW = 'kampanya'
 const GAPS_VIEW = 'eksik-belge'
 /** `?gorunum=tanitim`: tanıtım günleri, kayıtları ve katılım (DOM-KAY-046). */
 const OPEN_DAY_VIEW = 'tanitim'
+/** `?gorunum=hatirlatma`: aday hatırlatma dizileri (DOM-KAY-048). */
+const REMINDER_VIEW = 'hatirlatma'
 /** `?gorunum=bursluluk`: bursluluk sınavı, oturumları ve başvuruları (DOM-KAY-047). */
 const SCHOLARSHIP_VIEW = 'bursluluk'
 /** `?kampanya=KOD`: yeni aday formunu kampanya koduyla açar (DOM-KAY-041). */
@@ -98,6 +101,8 @@ const FORM_CLEARS = [CAMPAIGN_PARAM]
  * kayıtları, katılımı ve adaya dönüşümü gösterir (DOM-KAY-046, ON-135). "Bursluluk sınavı"
  * görünümü (`?gorunum=bursluluk`) sınavları, oturumları, başvuruları ve giriş belgesini gösterir
  * (DOM-KAY-047, ON-136).
+ * "Hatırlatma dizileri" görünümü (`?gorunum=hatirlatma`) aşamaya göre zamanlanmış iletileri
+ * tanımlar (DOM-KAY-048, ON-138).
  */
 export function ProspectsPage({ page }: { page: NavPage }) {
   useDocumentTitle(page.title)
@@ -131,6 +136,7 @@ export function ProspectsPage({ page }: { page: NavPage }) {
   const campaignView = view === CAMPAIGN_VIEW
   const gapsView = view === GAPS_VIEW
   const openDayView = view === OPEN_DAY_VIEW
+  const reminderView = view === REMINDER_VIEW
   const scholarshipView = view === SCHOLARSHIP_VIEW
   const campaignParam = params.get(CAMPAIGN_PARAM)
   const formOpen = form.selectedId !== '' || campaignParam !== null
@@ -166,7 +172,13 @@ export function ProspectsPage({ page }: { page: NavPage }) {
   const gaps = useDocumentGaps(
     { page: 1, pageSize: 100, prospectId: pageIds },
     {
-      enabled: pageIds.length > 0 && !campaignView && !gapsView && !openDayView && !scholarshipView,
+      enabled:
+        pageIds.length > 0 &&
+        !campaignView &&
+        !gapsView &&
+        !openDayView &&
+        !reminderView &&
+        !scholarshipView,
     },
   )
   const missingByProspect = useMemo(() => gapCounts(gaps.data?.data ?? []), [gaps.data])
@@ -292,6 +304,14 @@ export function ProspectsPage({ page }: { page: NavPage }) {
             </Button>
             <Button
               variant="secondary"
+              onClick={() => setView(reminderView ? null : REMINDER_VIEW)}
+              aria-pressed={reminderView}
+            >
+              <Icon name={reminderView ? 'UsersRound' : 'Bell'} size={17} aria-hidden="true" />
+              {reminderView ? 'Aday listesi' : 'Hatırlatma dizileri'}
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => setView(scholarshipView ? null : SCHOLARSHIP_VIEW)}
               aria-pressed={scholarshipView}
             >
@@ -325,6 +345,8 @@ export function ProspectsPage({ page }: { page: NavPage }) {
         </>
       ) : openDayView ? (
         <ProspectOpenDaysSection type={type} />
+      ) : reminderView ? (
+        <ProspectReminderSequencesSection type={type} />
       ) : scholarshipView ? (
         <ProspectScholarshipExamsSection
           canManage={(SCHOLARSHIP_EXAM_MANAGE_ROLES as readonly string[]).includes(role)}

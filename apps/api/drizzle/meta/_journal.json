@@ -1268,6 +1268,13 @@
       "when": 1798701782153,
       "tag": "0180_create_scholarship_exams",
       "breakpoints": true
+    },
+    {
+      "idx": 181,
+      "version": "7",
+      "when": 1798703246513,
+      "tag": "0181_create_prospect_reminder_sequences",
+      "breakpoints": true
     }
   ]
 }

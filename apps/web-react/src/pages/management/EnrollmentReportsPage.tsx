@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react'
+import { useAuth } from '@/auth/use-auth.ts'
 import { PageHeading } from '@/components/PageHeading.tsx'
 import { DataTable, type DataColumn, type DataTableHandle } from '@/components/DataTable.tsx'
 import { Icon } from '@/components/Icon.tsx'
@@ -11,6 +12,7 @@ import { exportCsv } from '@/lib/download.ts'
 import type { NavPage } from '@/lib/navigation.ts'
 import { ProspectCampaignFunnelSection } from '../crm/ProspectCampaignFunnelSection.tsx'
 import { ProspectCampaignsSection } from '../crm/ProspectCampaignsSection.tsx'
+import { ProspectReminderSequencesSection } from '../crm/ProspectReminderSequencesSection.tsx'
 import { combineStates, ListCard, ShareBar } from '../dashboard/DashboardParts.tsx'
 import { EnrollmentFunnelSection } from './EnrollmentFunnelSection.tsx'
 import { EnrollmentLossBreakdown } from './EnrollmentLossBreakdown.tsx'
@@ -40,6 +42,7 @@ const CSV_COLUMNS = COLUMNS.map(({ key, label }) => ({ key, label }))
  */
 export function EnrollmentReportsPage({ page }: { page: NavPage }) {
   useDocumentTitle(page.title)
+  const { session } = useAuth()
   const stages = useCoreCounts('prospects', { groupBy: 'stage' })
   const sources = useCoreCounts('prospects', { groupBy: 'source' })
   const enrolledSources = useCoreCounts('prospects', {
@@ -150,6 +153,10 @@ export function EnrollmentReportsPage({ page }: { page: NavPage }) {
       <div className="mt-6">
         <ProspectCampaignsSection search={false} />
       </div>
+      <ProspectReminderSequencesSection
+        type={session?.institution.type ?? 'school'}
+        search={false}
+      />
     </>
   )
 }

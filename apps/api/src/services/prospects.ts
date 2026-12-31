@@ -53,6 +53,7 @@ import { NotFoundError } from '../errors.ts'
 import type { ServiceContext } from '../plugins/authenticate.ts'
 import { notify } from './notify.ts'
 import { scheduleLostProspectDocuments } from './prospect-documents.ts'
+import { syncProspectReminders } from './prospect-reminders.ts'
 import { applyEnrollmentDocuments } from './enrollment-document-links.ts'
 import { commandBody } from './command-result.ts'
 import { environment, type CommandOptions } from './commands.ts'
@@ -98,7 +99,13 @@ type ProspectAction =
   | 'prospect.meeting'
   | 'prospect.trial'
   | 'prospect.trialResult'
-type Outcome = { id: string; statusCode: number; lost?: boolean }
+type Outcome = {
+  id: string
+  statusCode: number
+  lost?: boolean
+  /** Aday bu işlemde yeni bir aşamaya girdi: aşama hatırlatma dizisi tetiklenir (DOM-KAY-048). */
+  stageEntered?: boolean
+}
 
 interface ProspectRun {
   action: ProspectAction
@@ -116,11 +123,18 @@ interface ProspectRun {
 }
 
 /**
- * Vazgeçen adayın belgeleri imhaya işaretlenir (DOM-KAY-043, K-323); aşama değişikliğiyle aynı
- * transaction'da.
+ * Vazgeçen adayın belgeleri imhaya işaretlenir (DOM-KAY-043, K-323); hatırlatma planı aşama, görüşme
+ * ve kapanışa göre güncellenir (DOM-KAY-048). İkisi de aday işlemiyle aynı transaction'dadır.
  */
 async function afterProspectRun(tx: Database, ctx: ServiceContext, outcome: Outcome) {
   if (outcome.lost === true) await scheduleLostProspectDocuments(tx, ctx, outcome.id)
+  await syncProspectReminders(
+    tx,
+    ctx.institutionId,
+    outcome.id,
+    ctx.now,
+    outcome.stageEntered === true,
+  )
 }
 
 const COLLECTION: CollectionName = 'prospects'
@@ -217,7 +231,7 @@ export function createProspectCommand(
       campaignCode: bodyCampaignCode(input),
       run: (state, by, { now, makeId }, prospectOptions) => {
         const created = createProspect(state, by, input, makeId, now, prospectOptions)
-        return { id: created.id, statusCode: 201 }
+        return { id: created.id, statusCode: 201, stageEntered: true }
       },
     },
     options,
@@ -250,7 +264,7 @@ export function createLinkedProspectCommand(
       afterRun: (tx, outcome) => link.link(tx, outcome.id),
       run: (state, by, { now, makeId }, prospectOptions) => {
         const created = createProspect(state, by, input(), makeId, now, prospectOptions)
-        return { id: created.id, statusCode: 201 }
+        return { id: created.id, statusCode: 201, stageEntered: true }
       },
     },
     options,
@@ -271,7 +285,12 @@ export function changeProspectStageCommand(
       subjectId: prospectId,
       run: (state, by, { now }, prospectOptions) => {
         const changed = changeProspectStage(state, by, prospectId, input, now, prospectOptions)
-        return { id: prospectId, statusCode: 200, lost: changed.stage === 'Vazgeçti' }
+        return {
+          id: prospectId,
+          statusCode: 200,
+          lost: changed.stage === 'Vazgeçti',
+          stageEntered: true,
+        }
       },
     },
     options,
@@ -313,8 +332,16 @@ export function scheduleProspectMeetingCommand(
       action: 'prospect.meeting',
       subjectId: prospectId,
       run: (state, by, { now }, prospectOptions) => {
-        scheduleProspectMeeting(state, by, prospectId, input, now, prospectOptions)
-        return { id: prospectId, statusCode: 200 }
+        const before = state.prospects.find((item) => item.id === prospectId)?.stage
+        const scheduled = scheduleProspectMeeting(
+          state,
+          by,
+          prospectId,
+          input,
+          now,
+          prospectOptions,
+        )
+        return { id: prospectId, statusCode: 200, stageEntered: scheduled.stage !== before }
       },
     },
     options,
@@ -455,6 +482,8 @@ export function enrollProspectCommand(
           )
         }
         await settleEnrollmentReferral(tx, ctx, result)
+        // Kayda dönen adayın bekleyen hatırlatmaları iptal olur (DOM-KAY-048).
+        await syncProspectReminders(tx, ctx.institutionId, prospectId, ctx.now, false)
         // Veli–öğrenci bağı: veli velayet sahibi ve ödeyici olarak kurulur (DOM-ILT-070, -074);
         // yetişkin kursiyerin kendisi veli değildir, bağ yazılmaz. Kuralı core `planGuardianLink`
         // verir; yeni öğrencinin başka bağı olmadığı için değişmezler boş kümeye uygulanır.
@@ -652,7 +681,7 @@ export function revertProspectStageCommand(
       subjectId: prospectId,
       run: (state, by, { now }, prospectOptions) => {
         revertProspectStage(state, by, prospectId, input, now, prospectOptions)
-        return { id: prospectId, statusCode: 200 }
+        return { id: prospectId, statusCode: 200, stageEntered: true }
       },
     },
     options,

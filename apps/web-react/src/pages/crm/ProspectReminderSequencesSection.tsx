@@ -475,6 +475,7 @@ function SequenceFormModal({
                 {steps.fields.length > 1 ? (
                   <div className="col-span-full">
                     <Button
+                      type="button"
                       size="sm"
                       variant="outline"
                       onClick={() => steps.remove(index)}
@@ -491,6 +492,7 @@ function SequenceFormModal({
         </ol>
         <div className="col-span-full flex flex-wrap items-center gap-3">
           <Button
+            type="button"
             variant="secondary"
             onClick={() => steps.append(newReminderStep())}
             disabled={busy || steps.fields.length >= REMINDER_STEP_LIMIT}

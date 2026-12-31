@@ -31,6 +31,7 @@ import { mayRun } from '@kampus/school-core/lib/school-workflows.ts'
 import { ROLES } from '../auth.ts'
 import { contextOf } from '../plugins/authenticate.ts'
 import { executeWorkflowCommand } from '../services/commands.ts'
+import { openProfileAfterGraduation } from '../services/enrollment-alumni-profiles.ts'
 import {
   bulkPlanRenewalsCommand,
   listRenewalCandidatesFor,
@@ -560,26 +561,28 @@ export function registerFinanceRenewalRoutes(app: FastifyInstance) {
         tags: ['finance-renewals'],
         summary: 'Sınıf geçişini uygula',
         description:
-          'Planlanmış yenilemenin sınıf geçişini ayrı işlem olarak uygular; geçmiş not, yoklama ve tahsilat korunur (DOM-KAY-020, -023). Mezuniyette öğrenci pasifleşir. İkinci kez 409 `transition_already_applied`, sınıfı değişmişse 409 `transition_class_changed`, ileri tarihli etüt 422 `transition_has_future_tutoring`, dolu sınıf 422 `class_capacity_full`. Olmayan ya da başka kurumun kaydı 404. `If-Match` verilirse kaydın sürümüyle karşılaştırılır. Roller: `yonetici`, `onburo`.',
+          'Planlanmış yenilemenin sınıf geçişini ayrı işlem olarak uygular; geçmiş not, yoklama ve tahsilat korunur (DOM-KAY-020, -023). Mezuniyette öğrenci pasifleşir ve mezun profili açılır (DOM-KAY-049; rıza ayrıca kaydedilir). İkinci kez 409 `transition_already_applied`, sınıfı değişmişse 409 `transition_class_changed`, ileri tarihli etüt 422 `transition_has_future_tutoring`, dolu sınıf 422 `class_capacity_full`. Olmayan ya da başka kurumun kaydı 404. `If-Match` verilirse kaydın sürümüyle karşılaştırılır. Roller: `yonetici`, `onburo`.',
         headers: commandHeadersSchema('optional'),
         params: renewalParams,
         body: z.object({}).describe('Gövdesiz komut'),
         response: { 200: commandResponseSchema, ...commandErrors },
       },
     },
-    async (request, reply) =>
-      sendCommand(
-        reply,
-        await executeWorkflowCommand(
-          contextOf(request),
-          {
-            command: 'renewal-activate',
-            input: {},
-            recordId: request.params.renewalId,
-            childId: undefined,
-          },
-          options(request, 'optional'),
-        ),
-      ),
+    async (request, reply) => {
+      const ctx = contextOf(request)
+      const result = await executeWorkflowCommand(
+        ctx,
+        {
+          command: 'renewal-activate',
+          input: {},
+          recordId: request.params.renewalId,
+          childId: undefined,
+        },
+        options(request, 'optional'),
+      )
+      // Uygulanan mezuniyet mezun profilini açar (DOM-KAY-049); başarısızlık geçişi geri almaz.
+      await openProfileAfterGraduation(ctx, request.params.renewalId)
+      return sendCommand(reply, result)
+    },
   )
 }

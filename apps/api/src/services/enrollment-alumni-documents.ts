@@ -132,7 +132,7 @@ async function loadRenewals(
   })
 }
 
-interface AlumniStudent {
+export interface AlumniStudent {
   id: string
   facts: StudentFacts
   status: EnrollmentStatus
@@ -145,7 +145,7 @@ const isGraduation = (renewal: EnrollmentRenewal) =>
   renewal.mode === 'graduate' && renewal.status === 'Mezun'
 
 /** Kayıt durumu, kayıt ve ayrılış günü (DOM-KAY-026 olaylarıyla aynı kaynak). */
-async function describeStudents(
+export async function describeStudents(
   db: Database,
   institutionId: string,
   rows: readonly { id: string; data: unknown }[],
@@ -201,7 +201,7 @@ async function findAlumniStudent(
   return student ?? null
 }
 
-async function recordNames(
+export async function recordNames(
   db: Database,
   institutionId: string,
   collection: 'classes' | 'parents',

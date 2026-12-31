@@ -83328,7 +83328,7 @@
         "tags": [
           "finance-renewals"
         ],
-        "description": "Planlanmış yenilemenin sınıf geçişini ayrı işlem olarak uygular; geçmiş not, yoklama ve tahsilat korunur (DOM-KAY-020, -023). Mezuniyette öğrenci pasifleşir. İkinci kez 409 `transition_already_applied`, sınıfı değişmişse 409 `transition_class_changed`, ileri tarihli etüt 422 `transition_has_future_tutoring`, dolu sınıf 422 `class_capacity_full`. Olmayan ya da başka kurumun kaydı 404. `If-Match` verilirse kaydın sürümüyle karşılaştırılır. Roller: `yonetici`, `onburo`.",
+        "description": "Planlanmış yenilemenin sınıf geçişini ayrı işlem olarak uygular; geçmiş not, yoklama ve tahsilat korunur (DOM-KAY-020, -023). Mezuniyette öğrenci pasifleşir ve mezun profili açılır (DOM-KAY-049; rıza ayrıca kaydedilir). İkinci kez 409 `transition_already_applied`, sınıfı değişmişse 409 `transition_class_changed`, ileri tarihli etüt 422 `transition_has_future_tutoring`, dolu sınıf 422 `class_capacity_full`. Olmayan ya da başka kurumun kaydı 404. `If-Match` verilirse kaydın sürümüyle karşılaştırılır. Roller: `yonetici`, `onburo`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -411986,6 +411986,3021 @@
                       "required": [
                         "month",
                         "payout"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-profiles": {
+      "get": {
+        "operationId": "listAlumniProfiles",
+        "summary": "Mezun profillerini listele",
+        "tags": [
+          "prospects"
+        ],
+        "description": "En yeni mezuniyet önce, sonra ada göre; mezuniyet yılı ve rıza durumuyla (`none`, `given`, `withdrawn`) süzülür, `q` adda ya da okul numarasında arar. Rızası olmayan profilin iletişim ve isteğe bağlı alanları boştur (kişisel veri; loglanmaz). Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.",
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "description": "Sayfa numarası"
+          },
+          {
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "description": "Sayfa boyutu (≤ 100)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Adda ya da okul numarasında arama"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2200
+            },
+            "in": "query",
+            "name": "graduationYear",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "given",
+                "withdrawn"
+              ]
+            },
+            "in": "query",
+            "name": "consent",
+            "required": false,
+            "description": "Rıza durumu"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "studentId": {
+                            "type": "string"
+                          },
+                          "studentName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "schoolNumber": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "graduationYear": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "Mezuniyet yılı (Europe/Istanbul)"
+                          },
+                          "graduationDate": {
+                            "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lastClassName": {
+                            "description": "Mezuniyet anındaki son sınıf/şube",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "consent": {
+                            "type": "object",
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "given",
+                                  "withdrawn"
+                                ]
+                              },
+                              "givenAt": {
+                                "description": "Rızanın son verildiği an (UTC)",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "givenBy": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "self",
+                                      "guardian"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "guardianParentId": {
+                                "description": "Veli rızasında rızayı veren veli kaydı",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "noticeVersion": {
+                                "description": "Rıza anında gösterilen aydınlatma sürümü",
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "withdrawnAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "status",
+                              "givenAt",
+                              "givenBy",
+                              "guardianParentId",
+                              "noticeVersion",
+                              "withdrawnAt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "contactEmail": {
+                            "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "contactPhone": {
+                            "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "occupation": {
+                            "description": "Meslek; yalnız geçerli rızayla dolu",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "currentSchool": {
+                            "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "city": {
+                            "description": "Şehir; yalnız geçerli rızayla dolu",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "openedAt": {
+                            "type": "string",
+                            "description": "Profilin açıldığı an (UTC)"
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "`If-Match` için kayıt sürümü"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "studentId",
+                          "studentName",
+                          "schoolNumber",
+                          "graduationYear",
+                          "graduationDate",
+                          "lastClassName",
+                          "consent",
+                          "contactEmail",
+                          "contactPhone",
+                          "occupation",
+                          "currentSchool",
+                          "city",
+                          "openedAt",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "openAlumniProfiles",
+        "summary": "Mezun profili aç",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Verilen öğrencilere (en çok 500) ya da `studentIds` verilmezse profili olmayan bütün mezunlara mezun profili açar; mezuniyet yılı, günü ve son sınıf mezuniyet geçişinden alınır. Öğrenci başına tek profil vardır: profili olan öğrenci atlanır (`skipped`). Mezun olmayan öğrenci 422 `alumni_profile_not_graduated`, olmayan ya da başka kurumun öğrencisi 404. Rıza kaydı ayrıdır; profil rızasız yalnız mezuniyet bilgisini taşır. Mezuniyet geçişi uygulanınca (`POST /finance/renewals/{renewalId}/activate`) profil kendiliğinden açılır. Denetim `alumni_profile.open` (alan adları). `Idempotency-Key` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studentIds": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "created": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Açılan profil sayısı"
+                        },
+                        "skipped": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Profili zaten olan öğrenci sayısı"
+                        },
+                        "profileIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "created",
+                        "skipped",
+                        "profileIds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-profiles/me": {
+      "get": {
+        "operationId": "getOwnAlumniProfile",
+        "summary": "Kendi mezun profilim",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Hesabın bağlı olduğu öğrencinin mezun profili ve rıza durumu; mezun profili yoksa `data: null`. Mezun hesabının diğer erişimi değişmez (DOM-KAY-022). Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "studentId": {
+                              "type": "string"
+                            },
+                            "studentName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "schoolNumber": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "graduationYear": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "Mezuniyet yılı (Europe/Istanbul)"
+                            },
+                            "graduationDate": {
+                              "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "lastClassName": {
+                              "description": "Mezuniyet anındaki son sınıf/şube",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "consent": {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "none",
+                                    "given",
+                                    "withdrawn"
+                                  ]
+                                },
+                                "givenAt": {
+                                  "description": "Rızanın son verildiği an (UTC)",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "givenBy": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "self",
+                                        "guardian"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "guardianParentId": {
+                                  "description": "Veli rızasında rızayı veren veli kaydı",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "noticeVersion": {
+                                  "description": "Rıza anında gösterilen aydınlatma sürümü",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "withdrawnAt": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "status",
+                                "givenAt",
+                                "givenBy",
+                                "guardianParentId",
+                                "noticeVersion",
+                                "withdrawnAt"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "contactEmail": {
+                              "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "contactPhone": {
+                              "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "occupation": {
+                              "description": "Meslek; yalnız geçerli rızayla dolu",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "currentSchool": {
+                              "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "city": {
+                              "description": "Şehir; yalnız geçerli rızayla dolu",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "openedAt": {
+                              "type": "string",
+                              "description": "Profilin açıldığı an (UTC)"
+                            },
+                            "version": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "`If-Match` için kayıt sürümü"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "studentId",
+                            "studentName",
+                            "schoolNumber",
+                            "graduationYear",
+                            "graduationDate",
+                            "lastClassName",
+                            "consent",
+                            "contactEmail",
+                            "contactPhone",
+                            "occupation",
+                            "currentSchool",
+                            "city",
+                            "openedAt",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateOwnAlumniProfile",
+        "summary": "Kendi mezun profilimi düzenle",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Güncel e-posta, telefon, meslek, devam edilen okul ve şehir. Yalnız geçerli rızayla yazılır, yoksa 422 `alumni_consent_required`; `null` alanı boşaltır. Mezun profili yoksa 404. Denetim `alumni_profile.update` (alan adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contactEmail": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 254,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "contactPhone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^0\\d{10}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "occupation": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "currentSchool": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "city": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "studentId": {
+                          "type": "string"
+                        },
+                        "studentName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "schoolNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "graduationYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Mezuniyet yılı (Europe/Istanbul)"
+                        },
+                        "graduationDate": {
+                          "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastClassName": {
+                          "description": "Mezuniyet anındaki son sınıf/şube",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "consent": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "given",
+                                "withdrawn"
+                              ]
+                            },
+                            "givenAt": {
+                              "description": "Rızanın son verildiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "givenBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "self",
+                                    "guardian"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "guardianParentId": {
+                              "description": "Veli rızasında rızayı veren veli kaydı",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "noticeVersion": {
+                              "description": "Rıza anında gösterilen aydınlatma sürümü",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "withdrawnAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "givenAt",
+                            "givenBy",
+                            "guardianParentId",
+                            "noticeVersion",
+                            "withdrawnAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "contactEmail": {
+                          "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "contactPhone": {
+                          "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "occupation": {
+                          "description": "Meslek; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "currentSchool": {
+                          "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "description": "Şehir; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "openedAt": {
+                          "type": "string",
+                          "description": "Profilin açıldığı an (UTC)"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için kayıt sürümü"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "studentId",
+                        "studentName",
+                        "schoolNumber",
+                        "graduationYear",
+                        "graduationDate",
+                        "lastClassName",
+                        "consent",
+                        "contactEmail",
+                        "contactPhone",
+                        "occupation",
+                        "currentSchool",
+                        "city",
+                        "openedAt",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-profiles/me/withdraw-consent": {
+      "post": {
+        "operationId": "withdrawOwnAlumniConsent",
+        "summary": "Mezun rızamı geri al",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Rızayı geri alır; iletişim ve isteğe bağlı alanlar silinir, mezuniyet bilgisi kalır. Geçerli rıza yoksa 422 `alumni_consent_not_given`. Denetim `alumni_profile.consent_withdraw` (yalnız silinen alanların adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "studentId": {
+                          "type": "string"
+                        },
+                        "studentName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "schoolNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "graduationYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Mezuniyet yılı (Europe/Istanbul)"
+                        },
+                        "graduationDate": {
+                          "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastClassName": {
+                          "description": "Mezuniyet anındaki son sınıf/şube",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "consent": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "given",
+                                "withdrawn"
+                              ]
+                            },
+                            "givenAt": {
+                              "description": "Rızanın son verildiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "givenBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "self",
+                                    "guardian"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "guardianParentId": {
+                              "description": "Veli rızasında rızayı veren veli kaydı",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "noticeVersion": {
+                              "description": "Rıza anında gösterilen aydınlatma sürümü",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "withdrawnAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "givenAt",
+                            "givenBy",
+                            "guardianParentId",
+                            "noticeVersion",
+                            "withdrawnAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "contactEmail": {
+                          "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "contactPhone": {
+                          "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "occupation": {
+                          "description": "Meslek; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "currentSchool": {
+                          "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "description": "Şehir; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "openedAt": {
+                          "type": "string",
+                          "description": "Profilin açıldığı an (UTC)"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için kayıt sürümü"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "studentId",
+                        "studentName",
+                        "schoolNumber",
+                        "graduationYear",
+                        "graduationDate",
+                        "lastClassName",
+                        "consent",
+                        "contactEmail",
+                        "contactPhone",
+                        "occupation",
+                        "currentSchool",
+                        "city",
+                        "openedAt",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-profiles/{profileId}": {
+      "get": {
+        "operationId": "getAlumniProfile",
+        "summary": "Mezun profili ayrıntısı",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Profil, rıza durumu, rızayı bugün kimin vereceği (reşit mezun kendisi, 18 yaş altı ya da yaşı bilinmeyen mezunda velisi; K-571) ve öğrenciye bağlı veliler (velayet, iletişim kısıtı). Doğum tarihi dönmez. Olmayan ya da başka kurumun profili 404. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "profileId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "studentId": {
+                          "type": "string"
+                        },
+                        "studentName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "schoolNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "graduationYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Mezuniyet yılı (Europe/Istanbul)"
+                        },
+                        "graduationDate": {
+                          "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastClassName": {
+                          "description": "Mezuniyet anındaki son sınıf/şube",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "consent": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "given",
+                                "withdrawn"
+                              ]
+                            },
+                            "givenAt": {
+                              "description": "Rızanın son verildiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "givenBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "self",
+                                    "guardian"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "guardianParentId": {
+                              "description": "Veli rızasında rızayı veren veli kaydı",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "noticeVersion": {
+                              "description": "Rıza anında gösterilen aydınlatma sürümü",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "withdrawnAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "givenAt",
+                            "givenBy",
+                            "guardianParentId",
+                            "noticeVersion",
+                            "withdrawnAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "contactEmail": {
+                          "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "contactPhone": {
+                          "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "occupation": {
+                          "description": "Meslek; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "currentSchool": {
+                          "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "description": "Şehir; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "openedAt": {
+                          "type": "string",
+                          "description": "Profilin açıldığı an (UTC)"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için kayıt sürümü"
+                        },
+                        "consentGiver": {
+                          "type": "string",
+                          "enum": [
+                            "self",
+                            "guardian"
+                          ],
+                          "description": "Rızayı bugün kim verir: reşit mezun kendisi, aksi hâlde velisi (K-571)"
+                        },
+                        "guardians": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "parentId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "custody": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "joint",
+                                  "none"
+                                ]
+                              },
+                              "contactRestricted": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "parentId",
+                              "name",
+                              "custody",
+                              "contactRestricted"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "studentId",
+                        "studentName",
+                        "schoolNumber",
+                        "graduationYear",
+                        "graduationDate",
+                        "lastClassName",
+                        "consent",
+                        "contactEmail",
+                        "contactPhone",
+                        "occupation",
+                        "currentSchool",
+                        "city",
+                        "openedAt",
+                        "version",
+                        "consentGiver",
+                        "guardians"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateAlumniProfile",
+        "summary": "Mezun profilini düzenle",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Güncel e-posta, telefon, meslek, devam edilen okul ve şehir. Yalnız geçerli rızayla yazılır, yoksa 422 `alumni_consent_required`; `null` alanı boşaltır. Olmayan ya da başka kurumun profili 404. Denetim `alumni_profile.update` (alan adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contactEmail": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 254,
+                        "format": "email",
+                        "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "contactPhone": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^0\\d{10}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "occupation": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "currentSchool": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "city": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 120
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "profileId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "studentId": {
+                          "type": "string"
+                        },
+                        "studentName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "schoolNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "graduationYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Mezuniyet yılı (Europe/Istanbul)"
+                        },
+                        "graduationDate": {
+                          "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastClassName": {
+                          "description": "Mezuniyet anındaki son sınıf/şube",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "consent": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "given",
+                                "withdrawn"
+                              ]
+                            },
+                            "givenAt": {
+                              "description": "Rızanın son verildiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "givenBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "self",
+                                    "guardian"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "guardianParentId": {
+                              "description": "Veli rızasında rızayı veren veli kaydı",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "noticeVersion": {
+                              "description": "Rıza anında gösterilen aydınlatma sürümü",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "withdrawnAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "givenAt",
+                            "givenBy",
+                            "guardianParentId",
+                            "noticeVersion",
+                            "withdrawnAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "contactEmail": {
+                          "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "contactPhone": {
+                          "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "occupation": {
+                          "description": "Meslek; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "currentSchool": {
+                          "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "description": "Şehir; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "openedAt": {
+                          "type": "string",
+                          "description": "Profilin açıldığı an (UTC)"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için kayıt sürümü"
+                        },
+                        "consentGiver": {
+                          "type": "string",
+                          "enum": [
+                            "self",
+                            "guardian"
+                          ],
+                          "description": "Rızayı bugün kim verir: reşit mezun kendisi, aksi hâlde velisi (K-571)"
+                        },
+                        "guardians": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "parentId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "custody": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "joint",
+                                  "none"
+                                ]
+                              },
+                              "contactRestricted": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "parentId",
+                              "name",
+                              "custody",
+                              "contactRestricted"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "studentId",
+                        "studentName",
+                        "schoolNumber",
+                        "graduationYear",
+                        "graduationDate",
+                        "lastClassName",
+                        "consent",
+                        "contactEmail",
+                        "contactPhone",
+                        "occupation",
+                        "currentSchool",
+                        "city",
+                        "openedAt",
+                        "version",
+                        "consentGiver",
+                        "guardians"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-profiles/{profileId}/consent": {
+      "post": {
+        "operationId": "recordAlumniConsent",
+        "summary": "Mezun rızasını kaydet",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Mezun iletişimi ve profil verisi için açık rızayı gösterilen aydınlatma metni sürümüyle kaydeder (güncel olmayan sürüm 422 `alumni_consent_notice_outdated`). Reşit mezunda rızayı kendisi verir (`givenBy: self`; veli seçilirse 422 `alumni_consent_self_required`); 18 yaş altı ya da yaşı bilinmeyen mezunda velisi (`givenBy: guardian`, `guardianParentId`; kendisi seçilirse 422 `alumni_consent_guardian_required`, bağı olmayan veli 422 `alumni_consent_guardian_unknown`, velayetsiz ya da iletişimi kısıtlı veli 422 `alumni_consent_guardian_not_authorized`). Geçerli rıza varken 422 `alumni_consent_already_given`; geri alınmış rıza yeniden verilebilir. Denetim `alumni_profile.consent_give` (alan adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "givenBy": {
+                    "type": "string",
+                    "enum": [
+                      "self",
+                      "guardian"
+                    ]
+                  },
+                  "guardianParentId": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "privacyNoticeVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "givenBy",
+                  "privacyNoticeVersion"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "profileId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "studentId": {
+                          "type": "string"
+                        },
+                        "studentName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "schoolNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "graduationYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Mezuniyet yılı (Europe/Istanbul)"
+                        },
+                        "graduationDate": {
+                          "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastClassName": {
+                          "description": "Mezuniyet anındaki son sınıf/şube",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "consent": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "given",
+                                "withdrawn"
+                              ]
+                            },
+                            "givenAt": {
+                              "description": "Rızanın son verildiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "givenBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "self",
+                                    "guardian"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "guardianParentId": {
+                              "description": "Veli rızasında rızayı veren veli kaydı",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "noticeVersion": {
+                              "description": "Rıza anında gösterilen aydınlatma sürümü",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "withdrawnAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "givenAt",
+                            "givenBy",
+                            "guardianParentId",
+                            "noticeVersion",
+                            "withdrawnAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "contactEmail": {
+                          "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "contactPhone": {
+                          "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "occupation": {
+                          "description": "Meslek; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "currentSchool": {
+                          "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "description": "Şehir; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "openedAt": {
+                          "type": "string",
+                          "description": "Profilin açıldığı an (UTC)"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için kayıt sürümü"
+                        },
+                        "consentGiver": {
+                          "type": "string",
+                          "enum": [
+                            "self",
+                            "guardian"
+                          ],
+                          "description": "Rızayı bugün kim verir: reşit mezun kendisi, aksi hâlde velisi (K-571)"
+                        },
+                        "guardians": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "parentId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "custody": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "joint",
+                                  "none"
+                                ]
+                              },
+                              "contactRestricted": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "parentId",
+                              "name",
+                              "custody",
+                              "contactRestricted"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "studentId",
+                        "studentName",
+                        "schoolNumber",
+                        "graduationYear",
+                        "graduationDate",
+                        "lastClassName",
+                        "consent",
+                        "contactEmail",
+                        "contactPhone",
+                        "occupation",
+                        "currentSchool",
+                        "city",
+                        "openedAt",
+                        "version",
+                        "consentGiver",
+                        "guardians"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/alumni-profiles/{profileId}/withdraw-consent": {
+      "post": {
+        "operationId": "withdrawAlumniConsent",
+        "summary": "Mezun rızasını geri al",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Mezunun ya da velisinin geri alma talebini kaydeder; iletişim ve isteğe bağlı alanlar silinir (anonimleştirilmez, boşaltılır), mezuniyet bilgisi kalır. Geçerli rıza yoksa 422 `alumni_consent_not_given`. Denetim `alumni_profile.consent_withdraw` (yalnız silinen alanların adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "profileId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "studentId": {
+                          "type": "string"
+                        },
+                        "studentName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "schoolNumber": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "graduationYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Mezuniyet yılı (Europe/Istanbul)"
+                        },
+                        "graduationDate": {
+                          "description": "Mezuniyet günü (`YYYY-MM-DD`)",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "lastClassName": {
+                          "description": "Mezuniyet anındaki son sınıf/şube",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "consent": {
+                          "type": "object",
+                          "properties": {
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "none",
+                                "given",
+                                "withdrawn"
+                              ]
+                            },
+                            "givenAt": {
+                              "description": "Rızanın son verildiği an (UTC)",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "givenBy": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "self",
+                                    "guardian"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "guardianParentId": {
+                              "description": "Veli rızasında rızayı veren veli kaydı",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "noticeVersion": {
+                              "description": "Rıza anında gösterilen aydınlatma sürümü",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "withdrawnAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "status",
+                            "givenAt",
+                            "givenBy",
+                            "guardianParentId",
+                            "noticeVersion",
+                            "withdrawnAt"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "contactEmail": {
+                          "description": "Güncel e-posta; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "contactPhone": {
+                          "description": "Güncel telefon; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "occupation": {
+                          "description": "Meslek; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "currentSchool": {
+                          "description": "Devam ettiği okul; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "city": {
+                          "description": "Şehir; yalnız geçerli rızayla dolu",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "openedAt": {
+                          "type": "string",
+                          "description": "Profilin açıldığı an (UTC)"
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için kayıt sürümü"
+                        },
+                        "consentGiver": {
+                          "type": "string",
+                          "enum": [
+                            "self",
+                            "guardian"
+                          ],
+                          "description": "Rızayı bugün kim verir: reşit mezun kendisi, aksi hâlde velisi (K-571)"
+                        },
+                        "guardians": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "parentId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "custody": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "joint",
+                                  "none"
+                                ]
+                              },
+                              "contactRestricted": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "parentId",
+                              "name",
+                              "custody",
+                              "contactRestricted"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "studentId",
+                        "studentName",
+                        "schoolNumber",
+                        "graduationYear",
+                        "graduationDate",
+                        "lastClassName",
+                        "consent",
+                        "contactEmail",
+                        "contactPhone",
+                        "occupation",
+                        "currentSchool",
+                        "city",
+                        "openedAt",
+                        "version",
+                        "consentGiver",
+                        "guardians"
                       ],
                       "additionalProperties": false
                     }

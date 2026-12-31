@@ -71,6 +71,7 @@ import { registerFinanceStaffDeductionRoutes } from './routes/finance-staff-dedu
 import { registerFinancePayrollPeriodRoutes } from './routes/finance-payroll-periods.ts'
 import { registerFinanceBudgetDraftRoutes } from './routes/finance-budget-drafts.ts'
 import { registerEnrollmentAlumniDocumentRoutes } from './routes/enrollment-alumni-documents.ts'
+import { registerEnrollmentAlumniProfileRoutes } from './routes/enrollment-alumni-profiles.ts'
 import { registerFinanceMaterialSetRoutes } from './routes/finance-material-sets.ts'
 import { registerFinancePaidActivityRoutes } from './routes/finance-paid-activities.ts'
 import { registerFinancePayrollExportRoutes } from './routes/finance-payroll-exports.ts'
@@ -283,6 +284,14 @@ export const REDACTED_PATHS = [
   '*.manualNote',
   'identityCheckNote',
   '*.identityCheckNote',
+  // kvkk: K — mezun profilinin meslek, devam ettiği okul ve şehir alanları (DOM-KAY-049); güncel
+  // iletişim `contactEmail`, `contactPhone` ile gizlenir.
+  'occupation',
+  '*.occupation',
+  'currentSchool',
+  '*.currentSchool',
+  'city',
+  '*.city',
   // kvkk: K — sözleşmenin imza yetkilisi ve ödeyici adı; ek protokol gerekçesi serbest metindir.
   'signatory',
   '*.signatory',
@@ -789,6 +798,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
   registerFinanceLessonHourSuggestionRoutes(app)
   registerFinanceStaffSelfServiceRoutes(app, storage)
   registerFinanceHourlyLessonPayoutRoutes(app)
+  registerEnrollmentAlumniProfileRoutes(app)
   // Onur: kayıt ve finans sonu
   registerPlatformLateRoutes(app, storage)
 

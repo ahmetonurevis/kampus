@@ -62,6 +62,9 @@ const ScholarshipFundsSection = lazy(async () => ({
 const ScholarshipsSection = lazy(async () => ({
   default: (await import('./ScholarshipsSection.tsx')).ScholarshipsSection,
 }))
+const FinanceScholarshipOffersSection = lazy(async () => ({
+  default: (await import('./FinanceScholarshipOffersSection.tsx')).FinanceScholarshipOffersSection,
+}))
 const FinanceExportSection = lazy(async () => ({
   default: (await import('./FinanceExportSection.tsx')).FinanceExportSection,
 }))
@@ -317,6 +320,7 @@ const VIEWS = {
   corporate: { label: 'Kurumsal müşteriler', param: 'kurumsal' },
   scholarships: { label: 'Burslar', param: 'burs' },
   scholarshipFunds: { label: 'Burs fonları', param: 'burs-fonu' },
+  scholarshipOffers: { label: 'Burs teklifleri', param: 'burs-teklifi' },
   freeTuition: { label: 'Ücretsiz okutma', param: 'ucretsiz' },
   referrals: { label: 'Referans hakları', param: 'referans' },
   withdrawals: { label: 'Ayrılış ve iade', param: 'ayrilis' },
@@ -483,6 +487,8 @@ const VIEW_OPTIONS = Object.entries(VIEWS).map(([value, view]) => ({
  * yönetici yazar, onay yöneticide (K-529).
  * Okul takvimi (DOM-FIN-163) ikisine açıktır; etkinliği ikisi de yazar, yayımlar ve iptal eder
  * (K-544).
+ * Burs teklifleri (DOM-FIN-168) ikisine açıktır; ön büro yalnız görür, sonuç, teklif ve kararı
+ * yönetici yazar (K-563).
  * Yemek aboneliği (DOM-FIN-164) ikisine açıktır; kesim ayarı yöneticide, gün iptalini ikisi de
  * yapar (K-547, K-548).
  * Bilgilerim (DOM-FIN-166) ikisine açıktır: personel kendi özlük özetini, belgelerini, iznini ve
@@ -652,6 +658,12 @@ export function FinancePage({ page }: { page: NavPage }) {
           />
         ) : null}
         {tab === 'scholarshipFunds' ? <ScholarshipFundsSection canManage={isManager} /> : null}
+        {tab === 'scholarshipOffers' ? (
+          <FinanceScholarshipOffersSection
+            canManage={isManager}
+            academicYear={session?.institution?.academicYear ?? Number(today.slice(0, 4))}
+          />
+        ) : null}
         {tab === 'freeTuition' ? (
           <FreeTuitionSection
             academicYear={session?.institution?.academicYear ?? Number(today.slice(0, 4))}

@@ -48,7 +48,10 @@ export const scholarshipResultSchema = z.object({
   subjectKind: z.enum(SCHOLARSHIP_RESULT_SUBJECT_KINDS).nullable(),
   subjectId: z.string().nullable(),
   source: z.enum(SCHOLARSHIP_RESULT_SOURCES),
-  applicationId: z.string().nullable().describe('ON-136 başvurusu; bugün boş'),
+  applicationId: z
+    .string()
+    .nullable()
+    .describe('Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş'),
   version: z.number().int().describe('`If-Match` için sonuç sürümü'),
   suggestion: z
     .object({

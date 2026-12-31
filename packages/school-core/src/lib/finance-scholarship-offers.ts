@@ -7,8 +7,8 @@ import { scholarshipRankSchema, scholarshipScoreSchema } from './finance-scholar
 
 /**
  * Bursluluk sınavı sonucu ve burs teklifi (docs/domain/finans.md DOM-FIN-168; ON-137; K-562…K-564).
- * Sonuç yönetici tarafından elle ya da CSV'den girilir; ON-136 başvurusu gelince `applicationId`
- * ile bağlanır. Öneri, sonucun eğitim yılındaki bildirilmiş, kontenjanı dolmamış ve sınav eşiği
+ * Sonuç yönetici tarafından elle ya da CSV'den girilir; ON-136 başvurusuna elle girişte
+ * `applicationId`, CSV'de başvuru numarasıyla bağlanır (DOM-KAY-047, K-567). Öneri, sonucun eğitim yılındaki bildirilmiş, kontenjanı dolmamış ve sınav eşiği
  * tutan oranlı programların en yüksek oranlısıdır (K-562). Teklif bir programa bağlıdır; burs
  * ataması kabulden sonra mevcut yoldan (kesin kayıt ya da yenileme) aynı programla yapılır, burs
  * indirim tavanına girmez (DOM-FIN-021, DOM-FIN-025; K-563). Süresi dolan teklif kabul edilemez;
@@ -17,7 +17,7 @@ import { scholarshipRankSchema, scholarshipScoreSchema } from './finance-scholar
 
 export const SCHOLARSHIP_RESULT_SUBJECT_KINDS = ['prospect', 'student'] as const
 export type ScholarshipResultSubjectKind = (typeof SCHOLARSHIP_RESULT_SUBJECT_KINDS)[number]
-/** Sonucun kaynağı; ON-136 başvurusu `application` olarak eklenecek. */
+/** Sonucun giriş yolu; başvuru bağı (ON-136) ayrı alandır (`applicationId`), kaynak değildir. */
 export const SCHOLARSHIP_RESULT_SOURCES = ['manual', 'csv'] as const
 export type ScholarshipResultSource = (typeof SCHOLARSHIP_RESULT_SOURCES)[number]
 
@@ -77,11 +77,18 @@ export const recordScholarshipResultSchema = z
       })
       .optional(),
     candidateName: candidateNameSchema.optional(),
+    /** Bursluluk sınavı başvurusu (ON-136, K-567); verilirse ad ve aday bağı başvurudan alınır. */
+    applicationId: z.uuid('Başvuruyu seçin.').optional(),
   })
-  .refine((data) => (data.subject === undefined) !== (data.candidateName === undefined), {
-    message: 'Aday ya da öğrenci seçin veya sınava girenin adını yazın.',
-    path: ['candidateName'],
-  })
+  .refine(
+    (data) =>
+      [data.subject, data.candidateName, data.applicationId].filter((value) => value !== undefined)
+        .length === 1,
+    {
+      message: 'Başvuru, aday ya da öğrenci seçin veya sınava girenin adını yazın.',
+      path: ['candidateName'],
+    },
+  )
 export type RecordScholarshipResultInput = z.input<typeof recordScholarshipResultSchema>
 
 export const importScholarshipResultsSchema = z.strictObject({
@@ -97,19 +104,25 @@ export const SCHOLARSHIP_RESULT_IMPORT_COLUMNS = {
   candidateName: { aliases: ['ad soyad', 'ad', 'adı soyadı', 'aday'], required: true },
   score: { aliases: ['puan'], required: true },
   rank: { aliases: ['sıra', 'sıralama'], required: false },
+  /** Başvuru numarası (ON-136, K-567); doluysa ad başvurudan gelir, ad hücresi boş olabilir. */
+  applicationNo: { aliases: ['başvuru no', 'başvuru numarası'], required: false },
 } as const satisfies Record<string, CsvColumn>
 
 /** İndirilebilir örnek dosya (`;` ayraçlı, Excel Türkçe yerelinde açılır). */
 export const SCHOLARSHIP_RESULT_IMPORT_SAMPLE = [
-  'ad soyad;puan;sıra',
-  'Alara Güven;92,5;1',
-  'Can Demir;88;2',
+  'ad soyad;puan;sıra;başvuru no',
+  'Alara Güven;92,5;1;',
+  'Can Demir;88;2;',
+  ';85;3;12',
 ].join('\n')
 
 export interface ParsedScholarshipResult {
-  candidateName: string
+  line: number
+  /** Başvuru numaralı satırda boş olabilir (`null`); ad başvurudan gelir. */
+  candidateName: string | null
   score: number
   rank: number | null
+  applicationNo: number | null
 }
 
 const lineError = (line: number, message: string) =>
@@ -125,20 +138,30 @@ export function parseScholarshipResultsCsv(raw: string): ParsedScholarshipResult
   return csvTable(raw, SCHOLARSHIP_RESULT_IMPORT_COLUMNS, SCHOLARSHIP_RESULT_IMPORT_MAX_ROWS).map(
     ({ line, values, extraCells }) => {
       if (extraCells) throw lineError(line, 'Satırda başlıktan fazla dolu hücre var.')
-      const name = candidateNameSchema.safeParse(values.candidateName)
-      if (!name.success) throw lineError(line, name.error.issues[0]?.message ?? 'Ad geçersiz.')
+      const noText = values.applicationNo.replace(/\s/g, '')
+      if (noText !== '' && !/^[1-9]\d{0,8}$/.test(noText))
+        throw lineError(line, 'Başvuru no pozitif tam sayı olmalı.')
+      const applicationNo = noText === '' ? null : Number(noText)
+      const name =
+        applicationNo !== null && values.candidateName === ''
+          ? null
+          : candidateNameSchema.safeParse(values.candidateName)
+      if (name !== null && !name.success)
+        throw lineError(line, name.error.issues[0]?.message ?? 'Ad geçersiz.')
+      const candidateName = name === null ? null : name.data
       const scoreText = values.score.replace(/\s/g, '').replace(',', '.')
       const score = scholarshipScoreSchema.safeParse(
         /^\d+(\.\d+)?$/.test(scoreText) ? Number(scoreText) : Number.NaN,
       )
       if (!score.success) throw lineError(line, 'Puan geçerli bir sayı olmalı (ör. 92,5).')
       const rankText = values.rank.replace(/\s/g, '')
-      if (rankText === '') return { candidateName: name.data, score: score.data, rank: null }
+      const row = { line, candidateName, score: score.data, applicationNo }
+      if (rankText === '') return { ...row, rank: null }
       const rank = scholarshipRankSchema.safeParse(
         /^\d+$/.test(rankText) ? Number(rankText) : Number.NaN,
       )
       if (!rank.success) throw lineError(line, 'Sıralama 1 ya da daha büyük tam sayı olmalı.')
-      return { candidateName: name.data, score: score.data, rank: rank.data }
+      return { ...row, rank: rank.data }
     },
   )
 }

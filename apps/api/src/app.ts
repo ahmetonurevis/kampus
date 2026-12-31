@@ -104,6 +104,7 @@ import { registerWithdrawalRoutes } from './routes/withdrawals.ts'
 import { registerProspectRoutes } from './routes/prospects.ts'
 import { registerProspectCampaignRoutes } from './routes/prospect-campaigns.ts'
 import { registerProspectOpenDayRoutes } from './routes/prospect-open-days.ts'
+import { registerProspectScholarshipExamRoutes } from './routes/prospect-scholarship-exams.ts'
 import { registerProspectDocumentRoutes } from './routes/prospect-documents.ts'
 import { registerProspectSeasonWatchRoutes } from './routes/prospect-season-watch.ts'
 import { registerFinanceSgkPreparationRoutes } from './routes/finance-sgk-preparation.ts'
@@ -419,6 +420,14 @@ export const REDACTED_PATHS = [
   '*.candidateName',
   'overrideReason',
   '*.overrideReason',
+  // kvkk: K — bursluluk sınavı başvurusu (DOM-KAY-047, ON-136): öğrenci ve veli adı, veli telefonu
+  // ve e-postası; `email`, `phone`, `guardianName` yukarıda.
+  'studentName',
+  '*.studentName',
+  'guardianPhone',
+  '*.guardianPhone',
+  'guardianEmail',
+  '*.guardianEmail',
   // kvkk: K/Ç — personel self-servisi değişiklik talebi (DOM-FIN-166, ON-189): acil durum kişileri,
   // önerilen değerler, ret gerekçesi ve maskeli IBAN; tam IBAN, adres ve telefon yukarıda `iban`,
   // `address`, `phone`, hesap sahibi `accountHolder`.
@@ -673,6 +682,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
   registerProspectSeasonWatchRoutes(app)
   registerProspectCampaignRoutes(app)
   registerProspectOpenDayRoutes(app)
+  registerProspectScholarshipExamRoutes(app)
   registerProspectDocumentRoutes(app, storage)
   registerEnrollmentDocumentRoutes(app)
   registerEnrollmentCertificateRoutes(app)

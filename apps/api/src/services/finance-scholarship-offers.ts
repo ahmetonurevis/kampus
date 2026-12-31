@@ -35,6 +35,7 @@ import { foldSearch } from '../db/text-search.ts'
 import { ConflictError, NotFoundError } from '../errors.ts'
 import type { ServiceContext } from '../plugins/authenticate.ts'
 import { runCommand, type CommandResponse, type IdempotencyRequest } from './operation-runner.ts'
+import { syncOfferProspectReminders } from './prospect-reminders.ts'
 import { auditWork } from './task-work.ts'
 
 /**
@@ -378,6 +379,8 @@ function offerCommand(
         })
         if (!saved) throw new ConflictError()
         await auditWork(tx, ctx, spec.action, { type: OFFER, id }, spec.fields)
+        // Adaya bağlı teklifin son gün hatırlatması gönderimde planlanır, kararda iptal olur (DOM-KAY-048).
+        await syncOfferProspectReminders(tx, ctx.institutionId, offer.resultId, ctx.now)
         body = { data: await presentOne(tx, ctx, offer.resultId) }
       },
     },

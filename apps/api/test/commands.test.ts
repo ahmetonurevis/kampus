@@ -376,6 +376,9 @@ const ONUR_IDEMPOTENT_ENDPOINTS = [
   'POST /api/v1/finance/scholarship-exam-results',
   'POST /api/v1/finance/scholarship-exam-results/import',
   'POST /api/v1/finance/scholarship-offers',
+  // Aday hatırlatma dizisi; çift gönderim ikinci diziyi ve ikinci planı açmaz
+  // (routes/prospect-reminders.ts; DOM-KAY-048, ON-138).
+  'POST /api/v1/prospects/reminder-sequences',
 ]
 // Onur: kayıt ve finans sonu
 

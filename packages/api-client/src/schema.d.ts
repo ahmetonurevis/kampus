@@ -4532,6 +4532,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/prospects/reminder-sequences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Aday hatırlatma dizilerini listele
+         * @description Kurumun hatırlatma dizileri, en yeni önce (DOM-KAY-048). `q` adda arar; `trigger` tetikleyici türü, `status` açık/kapalı bayrağıyla süzer. Bilinmeyen parametre 400. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["listProspectReminderSequences"];
+        put?: never;
+        /**
+         * Aday hatırlatma dizisi ekle
+         * @description Ad, tetikleyici (`stage_entered` + açık aşama, `meeting_held`, `offer_deadline` + son güne kalan gün 1–30) ve 1–5 adım: gecikme (gün 0–60, saat 0–23), kanal (`sms`, `email`), tür (`service` hizmet iletisi, `commercial` ticari ileti) ve şablon (10–480 karakter; yalnız `{aday}`, `{kurum}`, `{tarih}` değişkenleri). Dizi yalnız tanımdan sonra gerçekleşen olaylara uygulanır; ticari adım yalnız kanalda ticari ileti izni olan adaya planlanır, izinsizse "atlandı" yazılır (DOM-ILT-022, K-569). Çift gönderim ikinci dizi açmaz (`Idempotency-Key` zorunlu). Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["createProspectReminderSequence"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/reminder-sequences/{sequenceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Hatırlatma dizisini düzelt, aç ya da kapat
+         * @description Kısmi düzeltme: ad, tetikleyici, adımlar, `isActive`. Kapatma dizinin planlanmış adımlarını `sequence_inactive`, tetikleyici değişikliği `sequence_changed` ile iptal eder; adım düzeltmesi yalnız sonraki planlara uygulanır (planlanmış adım kendi metnini taşır). Boş gövde 400. Olmayan ya da başka kurumun dizisi 404, sürüm tutmazsa 409 `version_conflict`; `If-Match` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        patch: operations["updateProspectReminderSequence"];
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospectId}/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adayın hatırlatma zaman çizelgesi
+         * @description Adayın planlanmış, gönderilmiş, atlanmış ve iptal edilmiş hatırlatma adımları, gönderim anına göre eskiden yeniye; atlanan adımın nedeni (`no_marketing_consent`, `contact_missing`, `after_deadline`) ve iptalin nedeni yazılır. `message` şablonun bu adayla doldurulmuş metnidir. Dış SMS/e-posta sağlayıcısı bağlanana kadar "gönderildi" adım yalnız teslim kaydıdır. Olmayan ya da başka kurumun adayı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["listProspectReminders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospectId}/reminders/{reminderId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Planlanmış hatırlatma adımını iptal et
+         * @description Yalnız planlanmış adım iptal edilir (`manual`); gönderilmiş, atlanmış ya da iptal edilmiş adım 409 `prospect_reminder_not_scheduled`. Dizinin diğer adımları değişmez. Olmayan ya da başka kurumun adayı veya adımı 404, sürüm tutmazsa 409 `version_conflict`; `If-Match` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["cancelProspectReminder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/prospects/document-types": {
         parameters: {
             query?: never;
@@ -25797,6 +25881,61 @@ export interface components {
             /** @description Bu katılımdan aday açıldıysa an */
             convertedAt: string | null;
         };
+        ProspectReminderSequenceInput: {
+            id: string;
+            name: string;
+            trigger: {
+                /** @constant */
+                kind: "stage_entered";
+                /** @enum {string} */
+                stage: "Yeni aday" | "İletişime geçildi" | "Görüşme planlandı" | "Teklif verildi";
+            } | {
+                /** @constant */
+                kind: "meeting_held";
+            } | {
+                /** @constant */
+                kind: "offer_deadline";
+                daysBefore: number;
+            };
+            steps: {
+                delayDays: number;
+                delayHours: number;
+                /** @enum {string} */
+                channel: "sms" | "email";
+                /** @enum {string} */
+                category: "service" | "commercial";
+                template: string;
+            }[];
+            isActive: boolean;
+            /** @description `If-Match` için kayıt sürümü */
+            version: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        ProspectReminderInput: {
+            id: string;
+            sequenceId: string;
+            sequenceName: string;
+            /** @enum {string} */
+            triggerKind: "stage_entered" | "meeting_held" | "offer_deadline";
+            stepIndex: number;
+            /** @enum {string} */
+            channel: "sms" | "email";
+            /** @enum {string} */
+            category: "service" | "commercial";
+            /** @description Planlanan şablonun bu adayla doldurulmuş metni (`{aday}` ilk ad, `{kurum}`, `{tarih}`) */
+            message: string;
+            /** @description Gönderim anı (UTC); sessiz saat sonrasına kaydırılmış */
+            scheduledAt: string;
+            /** @enum {string} */
+            status: "scheduled" | "sent" | "skipped" | "cancelled";
+            skipReason: ("no_marketing_consent" | "contact_missing" | "after_deadline") | null;
+            cancelReason: ("stage_changed" | "meeting_changed" | "offer_closed" | "prospect_closed" | "sequence_inactive" | "sequence_changed" | "manual") | null;
+            sentAt: string | null;
+            cancelledAt: string | null;
+            /** @description `If-Match` için kayıt sürümü */
+            version: number;
+        };
         ProspectDocumentTypeInput: {
             /** @description Tür kimliği: varsayılan türde türün kendisi, eklenen türde UUID */
             id: string;
@@ -30960,6 +31099,61 @@ export interface components {
             registeredAt: string;
             /** @description Bu katılımdan aday açıldıysa an */
             convertedAt: string | null;
+        };
+        ProspectReminderSequence: {
+            id: string;
+            name: string;
+            trigger: {
+                /** @constant */
+                kind: "stage_entered";
+                /** @enum {string} */
+                stage: "Yeni aday" | "İletişime geçildi" | "Görüşme planlandı" | "Teklif verildi";
+            } | {
+                /** @constant */
+                kind: "meeting_held";
+            } | {
+                /** @constant */
+                kind: "offer_deadline";
+                daysBefore: number;
+            };
+            steps: {
+                delayDays: number;
+                delayHours: number;
+                /** @enum {string} */
+                channel: "sms" | "email";
+                /** @enum {string} */
+                category: "service" | "commercial";
+                template: string;
+            }[];
+            isActive: boolean;
+            /** @description `If-Match` için kayıt sürümü */
+            version: number;
+            createdAt: string;
+            updatedAt: string;
+        };
+        ProspectReminder: {
+            id: string;
+            sequenceId: string;
+            sequenceName: string;
+            /** @enum {string} */
+            triggerKind: "stage_entered" | "meeting_held" | "offer_deadline";
+            stepIndex: number;
+            /** @enum {string} */
+            channel: "sms" | "email";
+            /** @enum {string} */
+            category: "service" | "commercial";
+            /** @description Planlanan şablonun bu adayla doldurulmuş metni (`{aday}` ilk ad, `{kurum}`, `{tarih}`) */
+            message: string;
+            /** @description Gönderim anı (UTC); sessiz saat sonrasına kaydırılmış */
+            scheduledAt: string;
+            /** @enum {string} */
+            status: "scheduled" | "sent" | "skipped" | "cancelled";
+            skipReason: ("no_marketing_consent" | "contact_missing" | "after_deadline") | null;
+            cancelReason: ("stage_changed" | "meeting_changed" | "offer_closed" | "prospect_closed" | "sequence_inactive" | "sequence_changed" | "manual") | null;
+            sentAt: string | null;
+            cancelledAt: string | null;
+            /** @description `If-Match` için kayıt sürümü */
+            version: number;
         };
         ProspectDocumentType: {
             /** @description Tür kimliği: varsayılan türde türün kendisi, eklenen türde UUID */
@@ -62427,6 +62621,569 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ProspectOpenDay"][];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listProspectReminderSequences: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                /** @description Adda arama, Türkçe harf duyarsız */
+                q?: string;
+                trigger?: "stage_entered" | "meeting_held" | "offer_deadline";
+                /** @description Dizinin açık/kapalı bayrağı */
+                status?: "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProspectReminderSequence"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createProspectReminderSequence: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    trigger: {
+                        /** @enum {string} */
+                        kind: "stage_entered";
+                        /** @enum {string} */
+                        stage: "Yeni aday" | "İletişime geçildi" | "Görüşme planlandı" | "Teklif verildi";
+                    } | {
+                        /** @enum {string} */
+                        kind: "meeting_held";
+                    } | {
+                        /** @enum {string} */
+                        kind: "offer_deadline";
+                        daysBefore: number;
+                    };
+                    steps: {
+                        delayDays: number;
+                        delayHours: number;
+                        /** @enum {string} */
+                        channel: "sms" | "email";
+                        /** @enum {string} */
+                        category: "service" | "commercial";
+                        template: string;
+                    }[];
+                    /** @default true */
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProspectReminderSequence"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateProspectReminderSequence: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                sequenceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name?: string;
+                    trigger?: {
+                        /** @enum {string} */
+                        kind: "stage_entered";
+                        /** @enum {string} */
+                        stage: "Yeni aday" | "İletişime geçildi" | "Görüşme planlandı" | "Teklif verildi";
+                    } | {
+                        /** @enum {string} */
+                        kind: "meeting_held";
+                    } | {
+                        /** @enum {string} */
+                        kind: "offer_deadline";
+                        daysBefore: number;
+                    };
+                    steps?: {
+                        delayDays: number;
+                        delayHours: number;
+                        /** @enum {string} */
+                        channel: "sms" | "email";
+                        /** @enum {string} */
+                        category: "service" | "commercial";
+                        template: string;
+                    }[];
+                    isActive?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProspectReminderSequence"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listProspectReminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Aday kimliği */
+                prospectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProspectReminder"][];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancelProspectReminder: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                prospectId: string;
+                reminderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                        };
                     };
                 };
             };

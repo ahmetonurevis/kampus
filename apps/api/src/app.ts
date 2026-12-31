@@ -104,6 +104,7 @@ import { registerWithdrawalRoutes } from './routes/withdrawals.ts'
 import { registerProspectRoutes } from './routes/prospects.ts'
 import { registerProspectCampaignRoutes } from './routes/prospect-campaigns.ts'
 import { registerProspectOpenDayRoutes } from './routes/prospect-open-days.ts'
+import { registerProspectReminderRoutes } from './routes/prospect-reminders.ts'
 import { registerProspectDocumentRoutes } from './routes/prospect-documents.ts'
 import { registerProspectSeasonWatchRoutes } from './routes/prospect-season-watch.ts'
 import { registerFinanceSgkPreparationRoutes } from './routes/finance-sgk-preparation.ts'
@@ -673,6 +674,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
   registerProspectSeasonWatchRoutes(app)
   registerProspectCampaignRoutes(app)
   registerProspectOpenDayRoutes(app)
+  registerProspectReminderRoutes(app)
   registerProspectDocumentRoutes(app, storage)
   registerEnrollmentDocumentRoutes(app)
   registerEnrollmentCertificateRoutes(app)

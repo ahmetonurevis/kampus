@@ -20214,6 +20214,273 @@
           "convertedAt"
         ]
       },
+      "ProspectReminderSequenceInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "trigger": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "stage_entered"
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "Yeni aday",
+                      "İletişime geçildi",
+                      "Görüşme planlandı",
+                      "Teklif verildi"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "stage"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "meeting_held"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "offer_deadline"
+                  },
+                  "daysBefore": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  }
+                },
+                "required": [
+                  "kind",
+                  "daysBefore"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "delayDays": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "delayHours": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 23
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "sms",
+                    "email"
+                  ]
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "service",
+                    "commercial"
+                  ]
+                },
+                "template": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 480
+                }
+              },
+              "required": [
+                "delayDays",
+                "delayHours",
+                "channel",
+                "category",
+                "template"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "`If-Match` için kayıt sürümü"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "trigger",
+          "steps",
+          "isActive",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProspectReminderInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sequenceId": {
+            "type": "string"
+          },
+          "sequenceName": {
+            "type": "string"
+          },
+          "triggerKind": {
+            "type": "string",
+            "enum": [
+              "stage_entered",
+              "meeting_held",
+              "offer_deadline"
+            ]
+          },
+          "stepIndex": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "sms",
+              "email"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "service",
+              "commercial"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Planlanan şablonun bu adayla doldurulmuş metni (`{aday}` ilk ad, `{kurum}`, `{tarih}`)"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "description": "Gönderim anı (UTC); sessiz saat sonrasına kaydırılmış"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "sent",
+              "skipped",
+              "cancelled"
+            ]
+          },
+          "skipReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_marketing_consent",
+                  "contact_missing",
+                  "after_deadline"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "stage_changed",
+                  "meeting_changed",
+                  "offer_closed",
+                  "prospect_closed",
+                  "sequence_inactive",
+                  "sequence_changed",
+                  "manual"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "`If-Match` için kayıt sürümü"
+          }
+        },
+        "required": [
+          "id",
+          "sequenceId",
+          "sequenceName",
+          "triggerKind",
+          "stepIndex",
+          "channel",
+          "category",
+          "message",
+          "scheduledAt",
+          "status",
+          "skipReason",
+          "cancelReason",
+          "sentAt",
+          "cancelledAt",
+          "version"
+        ]
+      },
       "ProspectDocumentTypeInput": {
         "type": "object",
         "properties": {
@@ -42189,6 +42456,275 @@
           "status",
           "registeredAt",
           "convertedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ProspectReminderSequence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "trigger": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "stage_entered"
+                  },
+                  "stage": {
+                    "type": "string",
+                    "enum": [
+                      "Yeni aday",
+                      "İletişime geçildi",
+                      "Görüşme planlandı",
+                      "Teklif verildi"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "stage"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "meeting_held"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "offer_deadline"
+                  },
+                  "daysBefore": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30
+                  }
+                },
+                "required": [
+                  "kind",
+                  "daysBefore"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "delayDays": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 60
+                },
+                "delayHours": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 23
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "sms",
+                    "email"
+                  ]
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "service",
+                    "commercial"
+                  ]
+                },
+                "template": {
+                  "type": "string",
+                  "minLength": 10,
+                  "maxLength": 480
+                }
+              },
+              "required": [
+                "delayDays",
+                "delayHours",
+                "channel",
+                "category",
+                "template"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "`If-Match` için kayıt sürümü"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "trigger",
+          "steps",
+          "isActive",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ProspectReminder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sequenceId": {
+            "type": "string"
+          },
+          "sequenceName": {
+            "type": "string"
+          },
+          "triggerKind": {
+            "type": "string",
+            "enum": [
+              "stage_entered",
+              "meeting_held",
+              "offer_deadline"
+            ]
+          },
+          "stepIndex": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "sms",
+              "email"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "service",
+              "commercial"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "Planlanan şablonun bu adayla doldurulmuş metni (`{aday}` ilk ad, `{kurum}`, `{tarih}`)"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "description": "Gönderim anı (UTC); sessiz saat sonrasına kaydırılmış"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "sent",
+              "skipped",
+              "cancelled"
+            ]
+          },
+          "skipReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "no_marketing_consent",
+                  "contact_missing",
+                  "after_deadline"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancelReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "stage_changed",
+                  "meeting_changed",
+                  "offer_closed",
+                  "prospect_closed",
+                  "sequence_inactive",
+                  "sequence_changed",
+                  "manual"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "`If-Match` için kayıt sürümü"
+          }
+        },
+        "required": [
+          "id",
+          "sequenceId",
+          "sequenceName",
+          "triggerKind",
+          "stepIndex",
+          "channel",
+          "category",
+          "message",
+          "scheduledAt",
+          "status",
+          "skipReason",
+          "cancelReason",
+          "sentAt",
+          "cancelledAt",
+          "version"
         ],
         "additionalProperties": false
       },
@@ -106265,6 +106801,1012 @@
                       "items": {
                         "$ref": "#/components/schemas/ProspectOpenDay"
                       }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/reminder-sequences": {
+      "get": {
+        "operationId": "listProspectReminderSequences",
+        "summary": "Aday hatırlatma dizilerini listele",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Kurumun hatırlatma dizileri, en yeni önce (DOM-KAY-048). `q` adda arar; `trigger` tetikleyici türü, `status` açık/kapalı bayrağıyla süzer. Bilinmeyen parametre 400. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "description": "Sayfa numarası"
+          },
+          {
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "description": "Sayfa boyutu (≤ 100)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Adda arama, Türkçe harf duyarsız"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "stage_entered",
+                "meeting_held",
+                "offer_deadline"
+              ]
+            },
+            "in": "query",
+            "name": "trigger",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "description": "Dizinin açık/kapalı bayrağı"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProspectReminderSequence"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createProspectReminderSequence",
+        "summary": "Aday hatırlatma dizisi ekle",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Ad, tetikleyici (`stage_entered` + açık aşama, `meeting_held`, `offer_deadline` + son güne kalan gün 1–30) ve 1–5 adım: gecikme (gün 0–60, saat 0–23), kanal (`sms`, `email`), tür (`service` hizmet iletisi, `commercial` ticari ileti) ve şablon (10–480 karakter; yalnız `{aday}`, `{kurum}`, `{tarih}` değişkenleri). Dizi yalnız tanımdan sonra gerçekleşen olaylara uygulanır; ticari adım yalnız kanalda ticari ileti izni olan adaya planlanır, izinsizse \"atlandı\" yazılır (DOM-ILT-022, K-569). Çift gönderim ikinci dizi açmaz (`Idempotency-Key` zorunlu). Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "trigger": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "stage_entered"
+                            ]
+                          },
+                          "stage": {
+                            "type": "string",
+                            "enum": [
+                              "Yeni aday",
+                              "İletişime geçildi",
+                              "Görüşme planlandı",
+                              "Teklif verildi"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "stage"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "meeting_held"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "offer_deadline"
+                            ]
+                          },
+                          "daysBefore": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 30
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "daysBefore"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "delayDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "delayHours": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "sms",
+                            "email"
+                          ]
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "service",
+                            "commercial"
+                          ]
+                        },
+                        "template": {
+                          "type": "string",
+                          "minLength": 10,
+                          "maxLength": 480
+                        }
+                      },
+                      "required": [
+                        "delayDays",
+                        "delayHours",
+                        "channel",
+                        "category",
+                        "template"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "isActive": {
+                    "default": true,
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "trigger",
+                  "steps"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProspectReminderSequence"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/reminder-sequences/{sequenceId}": {
+      "patch": {
+        "operationId": "updateProspectReminderSequence",
+        "summary": "Hatırlatma dizisini düzelt, aç ya da kapat",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Kısmi düzeltme: ad, tetikleyici, adımlar, `isActive`. Kapatma dizinin planlanmış adımlarını `sequence_inactive`, tetikleyici değişikliği `sequence_changed` ile iptal eder; adım düzeltmesi yalnız sonraki planlara uygulanır (planlanmış adım kendi metnini taşır). Boş gövde 400. Olmayan ya da başka kurumun dizisi 404, sürüm tutmazsa 409 `version_conflict`; `If-Match` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "trigger": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "stage_entered"
+                            ]
+                          },
+                          "stage": {
+                            "type": "string",
+                            "enum": [
+                              "Yeni aday",
+                              "İletişime geçildi",
+                              "Görüşme planlandı",
+                              "Teklif verildi"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "stage"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "meeting_held"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "offer_deadline"
+                            ]
+                          },
+                          "daysBefore": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 30
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "daysBefore"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "steps": {
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "delayDays": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "delayHours": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 23
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "sms",
+                            "email"
+                          ]
+                        },
+                        "category": {
+                          "type": "string",
+                          "enum": [
+                            "service",
+                            "commercial"
+                          ]
+                        },
+                        "template": {
+                          "type": "string",
+                          "minLength": 10,
+                          "maxLength": 480
+                        }
+                      },
+                      "required": [
+                        "delayDays",
+                        "delayHours",
+                        "channel",
+                        "category",
+                        "template"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "sequenceId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProspectReminderSequence"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/{prospectId}/reminders": {
+      "get": {
+        "operationId": "listProspectReminders",
+        "summary": "Adayın hatırlatma zaman çizelgesi",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Adayın planlanmış, gönderilmiş, atlanmış ve iptal edilmiş hatırlatma adımları, gönderim anına göre eskiden yeniye; atlanan adımın nedeni (`no_marketing_consent`, `contact_missing`, `after_deadline`) ve iptalin nedeni yazılır. `message` şablonun bu adayla doldurulmuş metnidir. Dış SMS/e-posta sağlayıcısı bağlanana kadar \"gönderildi\" adım yalnız teslim kaydıdır. Olmayan ya da başka kurumun adayı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "in": "path",
+            "name": "prospectId",
+            "required": true,
+            "description": "Aday kimliği"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ProspectReminder"
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/{prospectId}/reminders/{reminderId}/cancel": {
+      "post": {
+        "operationId": "cancelProspectReminder",
+        "summary": "Planlanmış hatırlatma adımını iptal et",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Yalnız planlanmış adım iptal edilir (`manual`); gönderilmiş, atlanmış ya da iptal edilmiş adım 409 `prospect_reminder_not_scheduled`. Dizinin diğer adımları değişmez. Olmayan ya da başka kurumun adayı veya adımı 404, sürüm tutmazsa 409 `version_conflict`; `If-Match` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "in": "path",
+            "name": "prospectId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "reminderId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [

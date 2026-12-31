@@ -108,6 +108,10 @@ interface ProspectRun {
   needsAuthorName?: boolean
   /** Gövdedeki kampanya kodu (DOM-KAY-041); kampanya kurum kilidi altında okunur. */
   campaignCode?: string | undefined
+  /** Kurum kilidinden sonra, işlemden önce aynı transaction'da okuma (tanıtım günü kaydı). */
+  prepare?: (tx: Database) => Promise<void>
+  /** İşlemden sonra aynı transaction'da ek yazma (tanıtım günü kaydına aday bağı). */
+  afterRun?: (tx: Database, outcome: Outcome) => Promise<void>
   run: (state: State, by: Participant, tools: OperationTools, options: ProspectOptions) => Outcome
 }
 
@@ -156,8 +160,12 @@ function execute(
           }
         : {}),
       entity: (outcome: Outcome) => ({ type: COLLECTION, id: outcome.id }),
-      after: (tx, outcome) => afterProspectRun(tx, ctx, outcome),
+      after: async (tx, outcome) => {
+        await afterProspectRun(tx, ctx, outcome)
+        await command.afterRun?.(tx, outcome)
+      },
       load: async (tx) => {
+        await command.prepare?.(tx)
         const { actor, institutionType, scalars } = await environment(tx, ctx, spec)
         const by: Participant = { ...actor, userId: ctx.actor.userId }
         const prospectOptions: ProspectOptions = { institutionType }
@@ -209,6 +217,39 @@ export function createProspectCommand(
       campaignCode: bodyCampaignCode(input),
       run: (state, by, { now, makeId }, prospectOptions) => {
         const created = createProspect(state, by, input, makeId, now, prospectOptions)
+        return { id: created.id, statusCode: 201 }
+      },
+    },
+    options,
+  )
+}
+
+/**
+ * Başka bir kayıttan aday açar (tanıtım günü katılımcısı, DOM-KAY-046): `prepare` kurum kilidi
+ * altında kaynak kaydı okur ve aday gövdesini kuran işlevi verir; işlev işlemin içinde çalışır ki
+ * kural reddi (`DomainError`) 422/409'a çevrilsin. Aday `createProspect` ile aynı kurallarla açılır
+ * (tekillik, kampüs, yaş, veli), `link` aynı transaction'da kaynağa aday kimliğini yazar. 201.
+ */
+export function createLinkedProspectCommand(
+  ctx: ServiceContext,
+  link: {
+    prepare: (tx: Database) => Promise<() => unknown>
+    link: (tx: Database, prospectId: string) => Promise<void>
+  },
+  options: CommandOptions,
+): Promise<CommandResponse> {
+  let input: () => unknown = () => undefined
+  return execute(
+    ctx,
+    {
+      action: 'prospect.create',
+      subjectId: null,
+      prepare: async (tx) => {
+        input = await link.prepare(tx)
+      },
+      afterRun: (tx, outcome) => link.link(tx, outcome.id),
+      run: (state, by, { now, makeId }, prospectOptions) => {
+        const created = createProspect(state, by, input(), makeId, now, prospectOptions)
         return { id: created.id, statusCode: 201 }
       },
     },

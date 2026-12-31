@@ -3023,7 +3023,7 @@ export interface paths {
         put?: never;
         /**
          * Sınıf geçişini uygula
-         * @description Planlanmış yenilemenin sınıf geçişini ayrı işlem olarak uygular; geçmiş not, yoklama ve tahsilat korunur (DOM-KAY-020, -023). Mezuniyette öğrenci pasifleşir. İkinci kez 409 `transition_already_applied`, sınıfı değişmişse 409 `transition_class_changed`, ileri tarihli etüt 422 `transition_has_future_tutoring`, dolu sınıf 422 `class_capacity_full`. Olmayan ya da başka kurumun kaydı 404. `If-Match` verilirse kaydın sürümüyle karşılaştırılır. Roller: `yonetici`, `onburo`.
+         * @description Planlanmış yenilemenin sınıf geçişini ayrı işlem olarak uygular; geçmiş not, yoklama ve tahsilat korunur (DOM-KAY-020, -023). Mezuniyette öğrenci pasifleşir ve mezun profili açılır (DOM-KAY-049; rıza ayrıca kaydedilir). İkinci kez 409 `transition_already_applied`, sınıfı değişmişse 409 `transition_class_changed`, ileri tarihli etüt 422 `transition_has_future_tutoring`, dolu sınıf 422 `class_capacity_full`. Olmayan ya da başka kurumun kaydı 404. `If-Match` verilirse kaydın sürümüyle karşılaştırılır. Roller: `yonetici`, `onburo`.
          */
         post: operations["activateRenewal"];
         delete?: never;
@@ -18454,6 +18454,138 @@ export interface paths {
         get: operations["getOwnHourlyLessonPayout"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/alumni-profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mezun profillerini listele
+         * @description En yeni mezuniyet önce, sonra ada göre; mezuniyet yılı ve rıza durumuyla (`none`, `given`, `withdrawn`) süzülür, `q` adda ya da okul numarasında arar. Rızası olmayan profilin iletişim ve isteğe bağlı alanları boştur (kişisel veri; loglanmaz). Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.
+         */
+        get: operations["listAlumniProfiles"];
+        put?: never;
+        /**
+         * Mezun profili aç
+         * @description Verilen öğrencilere (en çok 500) ya da `studentIds` verilmezse profili olmayan bütün mezunlara mezun profili açar; mezuniyet yılı, günü ve son sınıf mezuniyet geçişinden alınır. Öğrenci başına tek profil vardır: profili olan öğrenci atlanır (`skipped`). Mezun olmayan öğrenci 422 `alumni_profile_not_graduated`, olmayan ya da başka kurumun öğrencisi 404. Rıza kaydı ayrıdır; profil rızasız yalnız mezuniyet bilgisini taşır. Mezuniyet geçişi uygulanınca (`POST /finance/renewals/{renewalId}/activate`) profil kendiliğinden açılır. Denetim `alumni_profile.open` (alan adları). `Idempotency-Key` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.
+         */
+        post: operations["openAlumniProfiles"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/alumni-profiles/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kendi mezun profilim
+         * @description Hesabın bağlı olduğu öğrencinin mezun profili ve rıza durumu; mezun profili yoksa `data: null`. Mezun hesabının diğer erişimi değişmez (DOM-KAY-022). Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.
+         */
+        get: operations["getOwnAlumniProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Kendi mezun profilimi düzenle
+         * @description Güncel e-posta, telefon, meslek, devam edilen okul ve şehir. Yalnız geçerli rızayla yazılır, yoksa 422 `alumni_consent_required`; `null` alanı boşaltır. Mezun profili yoksa 404. Denetim `alumni_profile.update` (alan adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.
+         */
+        patch: operations["updateOwnAlumniProfile"];
+        trace?: never;
+    };
+    "/api/v1/prospects/alumni-profiles/me/withdraw-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mezun rızamı geri al
+         * @description Rızayı geri alır; iletişim ve isteğe bağlı alanlar silinir, mezuniyet bilgisi kalır. Geçerli rıza yoksa 422 `alumni_consent_not_given`. Denetim `alumni_profile.consent_withdraw` (yalnız silinen alanların adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Rol: `ogrenci` (öğrenci bağlantılı mezun hesabı; diğerleri 403). Modül `crm`.
+         */
+        post: operations["withdrawOwnAlumniConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/alumni-profiles/{profileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mezun profili ayrıntısı
+         * @description Profil, rıza durumu, rızayı bugün kimin vereceği (reşit mezun kendisi, 18 yaş altı ya da yaşı bilinmeyen mezunda velisi; K-571) ve öğrenciye bağlı veliler (velayet, iletişim kısıtı). Doğum tarihi dönmez. Olmayan ya da başka kurumun profili 404. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.
+         */
+        get: operations["getAlumniProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Mezun profilini düzenle
+         * @description Güncel e-posta, telefon, meslek, devam edilen okul ve şehir. Yalnız geçerli rızayla yazılır, yoksa 422 `alumni_consent_required`; `null` alanı boşaltır. Olmayan ya da başka kurumun profili 404. Denetim `alumni_profile.update` (alan adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.
+         */
+        patch: operations["updateAlumniProfile"];
+        trace?: never;
+    };
+    "/api/v1/prospects/alumni-profiles/{profileId}/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mezun rızasını kaydet
+         * @description Mezun iletişimi ve profil verisi için açık rızayı gösterilen aydınlatma metni sürümüyle kaydeder (güncel olmayan sürüm 422 `alumni_consent_notice_outdated`). Reşit mezunda rızayı kendisi verir (`givenBy: self`; veli seçilirse 422 `alumni_consent_self_required`); 18 yaş altı ya da yaşı bilinmeyen mezunda velisi (`givenBy: guardian`, `guardianParentId`; kendisi seçilirse 422 `alumni_consent_guardian_required`, bağı olmayan veli 422 `alumni_consent_guardian_unknown`, velayetsiz ya da iletişimi kısıtlı veli 422 `alumni_consent_guardian_not_authorized`). Geçerli rıza varken 422 `alumni_consent_already_given`; geri alınmış rıza yeniden verilebilir. Denetim `alumni_profile.consent_give` (alan adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.
+         */
+        post: operations["recordAlumniConsent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/alumni-profiles/{profileId}/withdraw-consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mezun rızasını geri al
+         * @description Mezunun ya da velisinin geri alma talebini kaydeder; iletişim ve isteğe bağlı alanlar silinir (anonimleştirilmez, boşaltılır), mezuniyet bilgisi kalır. Geçerli rıza yoksa 422 `alumni_consent_not_given`. Denetim `alumni_profile.consent_withdraw` (yalnız silinen alanların adları). `If-Match` zorunlu; sürüm tutmazsa 409 `version_conflict`. Roller: `yonetici`, `onburo` (diğerleri 403). Modül `crm`.
+         */
+        post: operations["withdrawAlumniConsent"];
         delete?: never;
         options?: never;
         head?: never;
@@ -192785,6 +192917,1293 @@ export interface operations {
                                     }[];
                                 }[];
                             } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listAlumniProfiles: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                /** @description Adda ya da okul numarasında arama */
+                q?: string;
+                graduationYear?: number;
+                /** @description Rıza durumu */
+                consent?: "none" | "given" | "withdrawn";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
+                        }[];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    openAlumniProfiles: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    studentIds?: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @description Açılan profil sayısı */
+                            created: number;
+                            /** @description Profili zaten olan öğrenci sayısı */
+                            skipped: number;
+                            profileIds: string[];
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getOwnAlumniProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
+                        } | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateOwnAlumniProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contactEmail?: string | null;
+                    contactPhone?: string | null;
+                    occupation?: string | null;
+                    currentSchool?: string | null;
+                    city?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    withdrawOwnAlumniConsent: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never> | null;
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getAlumniProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                profileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
+                            /**
+                             * @description Rızayı bugün kim verir: reşit mezun kendisi, aksi hâlde velisi (K-571)
+                             * @enum {string}
+                             */
+                            consentGiver: "self" | "guardian";
+                            guardians: {
+                                parentId: string;
+                                name: string | null;
+                                /** @enum {string} */
+                                custody: "full" | "joint" | "none";
+                                contactRestricted: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateAlumniProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                profileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    contactEmail?: string | null;
+                    contactPhone?: string | null;
+                    occupation?: string | null;
+                    currentSchool?: string | null;
+                    city?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
+                            /**
+                             * @description Rızayı bugün kim verir: reşit mezun kendisi, aksi hâlde velisi (K-571)
+                             * @enum {string}
+                             */
+                            consentGiver: "self" | "guardian";
+                            guardians: {
+                                parentId: string;
+                                name: string | null;
+                                /** @enum {string} */
+                                custody: "full" | "joint" | "none";
+                                contactRestricted: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    recordAlumniConsent: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                profileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    givenBy: "self" | "guardian";
+                    /** @default null */
+                    guardianParentId?: string | null;
+                    privacyNoticeVersion: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
+                            /**
+                             * @description Rızayı bugün kim verir: reşit mezun kendisi, aksi hâlde velisi (K-571)
+                             * @enum {string}
+                             */
+                            consentGiver: "self" | "guardian";
+                            guardians: {
+                                parentId: string;
+                                name: string | null;
+                                /** @enum {string} */
+                                custody: "full" | "joint" | "none";
+                                contactRestricted: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    withdrawAlumniConsent: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                profileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": Record<string, never> | null;
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            studentId: string;
+                            studentName: string | null;
+                            schoolNumber: string | null;
+                            /** @description Mezuniyet yılı (Europe/Istanbul) */
+                            graduationYear: number;
+                            /** @description Mezuniyet günü (`YYYY-MM-DD`) */
+                            graduationDate: string | null;
+                            /** @description Mezuniyet anındaki son sınıf/şube */
+                            lastClassName: string | null;
+                            consent: {
+                                /** @enum {string} */
+                                status: "none" | "given" | "withdrawn";
+                                /** @description Rızanın son verildiği an (UTC) */
+                                givenAt: string | null;
+                                givenBy: ("self" | "guardian") | null;
+                                /** @description Veli rızasında rızayı veren veli kaydı */
+                                guardianParentId: string | null;
+                                /** @description Rıza anında gösterilen aydınlatma sürümü */
+                                noticeVersion: string | null;
+                                withdrawnAt: string | null;
+                            };
+                            /** @description Güncel e-posta; yalnız geçerli rızayla dolu */
+                            contactEmail: string | null;
+                            /** @description Güncel telefon; yalnız geçerli rızayla dolu */
+                            contactPhone: string | null;
+                            /** @description Meslek; yalnız geçerli rızayla dolu */
+                            occupation: string | null;
+                            /** @description Devam ettiği okul; yalnız geçerli rızayla dolu */
+                            currentSchool: string | null;
+                            /** @description Şehir; yalnız geçerli rızayla dolu */
+                            city: string | null;
+                            /** @description Profilin açıldığı an (UTC) */
+                            openedAt: string;
+                            /** @description `If-Match` için kayıt sürümü */
+                            version: number;
+                            /**
+                             * @description Rızayı bugün kim verir: reşit mezun kendisi, aksi hâlde velisi (K-571)
+                             * @enum {string}
+                             */
+                            consentGiver: "self" | "guardian";
+                            guardians: {
+                                parentId: string;
+                                name: string | null;
+                                /** @enum {string} */
+                                custody: "full" | "joint" | "none";
+                                contactRestricted: boolean;
+                            }[];
                         };
                     };
                 };

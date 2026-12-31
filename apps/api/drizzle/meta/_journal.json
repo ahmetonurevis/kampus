@@ -1275,6 +1275,13 @@
       "when": 1798703246513,
       "tag": "0181_create_prospect_reminder_sequences",
       "breakpoints": true
+    },
+    {
+      "idx": 182,
+      "version": "7",
+      "when": 1798706100148,
+      "tag": "0182_create_alumni_profiles",
+      "breakpoints": true
     }
   ]
 }

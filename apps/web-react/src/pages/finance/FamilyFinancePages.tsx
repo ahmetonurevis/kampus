@@ -21,6 +21,7 @@ import { useDocumentTitle } from '@/hooks/use-document-title.ts'
 import { useEnrollmentLearner } from '@/hooks/use-enrollment-learner.ts'
 import { useMediaQuery } from '@/hooks/use-media-query.ts'
 import type { NavPage } from '@/lib/navigation.ts'
+import { EnrollmentAlumniOwnProfile } from '../crm/EnrollmentAlumniOwnProfile.tsx'
 import { FamilyEnrollmentCertificate } from '../crm/FamilyEnrollmentCertificate.tsx'
 import { ContractApprovalPanel } from './ContractApprovalPanel.tsx'
 import { FinanceChildFrame, type FinanceChild } from './FinanceChildFrame.tsx'
@@ -336,6 +337,7 @@ export function StudentPaymentsPage({ page }: { page: NavPage }) {
     <>
       <PageHeading title={page.title} description={page.description} />
       <OwnEnrollmentCertificate />
+      <EnrollmentAlumniOwnProfile />
       {phone ? (
         <EmptyState
           icon="Wallet"

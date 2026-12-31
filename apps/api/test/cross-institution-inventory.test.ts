@@ -5294,6 +5294,41 @@ const FINANCE: Readonly<Record<string, Proof>> = {
       ),
     ]),
   ),
+  // Onur: mezun profili ve mezun rızası (ON-252; DOM-KAY-049). Kanıt `enrollment-alumni-profiles.test.ts`.
+  ...Object.fromEntries(
+    (
+      [
+        ['liste', 'GET /api/v1/prospects/alumni-profiles', 'get(BASE, a.admin)'],
+        ['gövde', 'POST /api/v1/prospects/alumni-profiles', 'institutionId: b.id'],
+        ['liste', 'GET /api/v1/prospects/alumni-profiles/me', 'get(ME, linked)'],
+        ['liste', 'PATCH /api/v1/prospects/alumni-profiles/me', "call('PATCH', ME, other"],
+        [
+          'liste',
+          'POST /api/v1/prospects/alumni-profiles/me/withdraw-consent',
+          '`${ME}/withdraw-consent`',
+        ],
+        ['kayıt', 'GET /api/v1/prospects/alumni-profiles/:profileId', 'get(bUrl, a.admin)'],
+        [
+          'kayıt',
+          'PATCH /api/v1/prospects/alumni-profiles/:profileId',
+          "call('PATCH', bUrl, a.admin",
+        ],
+        ['kayıt', 'POST /api/v1/prospects/alumni-profiles/:profileId/consent', '`${bUrl}/consent`'],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/alumni-profiles/:profileId/withdraw-consent',
+          '`${bUrl}/withdraw-consent`',
+        ],
+      ] as const
+    ).map(([kind, key, marker]) => [
+      key,
+      proof(kind)(
+        'enrollment-alumni-profiles.test.ts',
+        'başka kurumun mezun profili 404, listede yok, B değişmez',
+        marker,
+      ),
+    ]),
+  ),
 }
 
 /**

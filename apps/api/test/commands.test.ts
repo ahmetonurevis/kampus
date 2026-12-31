@@ -384,6 +384,9 @@ const ONUR_IDEMPOTENT_ENDPOINTS = [
   // Aday hatırlatma dizisi; çift gönderim ikinci diziyi ve ikinci planı açmaz
   // (routes/prospect-reminders.ts; DOM-KAY-048, ON-138).
   'POST /api/v1/prospects/reminder-sequences',
+  // Mezun profili açma (tekil ya da toplu); çift gönderim ikinci profil ve denetim izi yazmaz
+  // (routes/enrollment-alumni-profiles.ts; DOM-KAY-049, ON-252).
+  'POST /api/v1/prospects/alumni-profiles',
 ]
 // Onur: kayıt ve finans sonu
 

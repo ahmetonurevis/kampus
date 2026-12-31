@@ -20,6 +20,7 @@ import { ProspectDocumentsSection } from './ProspectDocumentsSection.tsx'
 import { ProspectNoteForm } from './ProspectNoteForm.tsx'
 import { ProspectOpenDayAttendance } from './ProspectOpenDaysSection.tsx'
 import { ProspectPlanPanel } from './ProspectPlanPanel.tsx'
+import { ProspectReminderTimeline } from './ProspectReminderTimeline.tsx'
 import { ProspectConsentPanel } from './ProspectConsentPanel.tsx'
 import { ProspectEditPanel } from './ProspectEditPanel.tsx'
 import { ProspectStageForm } from './ProspectStageForm.tsx'
@@ -349,6 +350,7 @@ function Detail({
             open={open}
           />
           <ProspectOpenDayAttendance prospectId={prospect.id} />
+          <ProspectReminderTimeline prospectId={prospect.id} />
           {prospect.trialAt ? (
             <Section id="aday-gorusme" title="Tanışma görüşmesi planlandı">
               <p className="text-sm">

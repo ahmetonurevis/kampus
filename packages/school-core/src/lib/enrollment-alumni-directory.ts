@@ -33,13 +33,13 @@ export const ALUMNI_DIRECTORY_EXPORT_ROLES = ['yonetici'] as const
 /** Tek CSV dökümündeki en çok satır. */
 export const ALUMNI_DIRECTORY_EXPORT_MAX = 10_000
 
-/** Ad-soyad ve mezuniyet yılının dışında mezunun ayrıca açtığı alanlar. */
+/** Ad-soyad ve mezuniyet yılının dışında mezunun ayrıca açtığı alanlar (etiket mezunun ağzından). */
 export const ALUMNI_DIRECTORY_FIELDS = ['showOccupation', 'showCity', 'showEmail'] as const
 export type AlumniDirectoryField = (typeof ALUMNI_DIRECTORY_FIELDS)[number]
 export const ALUMNI_DIRECTORY_FIELD_LABELS: Readonly<Record<AlumniDirectoryField, string>> = {
-  showOccupation: 'Meslek ve okul',
-  showCity: 'Şehir',
-  showEmail: 'E-posta',
+  showOccupation: 'Mesleğim ve okulum',
+  showCity: 'Şehrim',
+  showEmail: 'E-posta adresim',
 }
 
 export const alumniDirectoryPreferenceSchema = z.strictObject({

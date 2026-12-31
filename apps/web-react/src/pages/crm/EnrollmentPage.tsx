@@ -61,6 +61,7 @@ import { SummaryLoading } from '../management/SummaryParts.tsx'
 import { EnrollmentConsentNotice } from './EnrollmentConsentNotice.tsx'
 import { GuardianAccountAction } from './GuardianAccountPanel.tsx'
 import { EnrollmentCertificateButton } from './EnrollmentCertificateButton.tsx'
+import { EnrollmentAlumniDirectorySection } from './EnrollmentAlumniDirectorySection.tsx'
 import { EnrollmentAlumniDocumentsSection } from './EnrollmentAlumniDocumentsSection.tsx'
 import { EnrollmentAlumniProfilesSection } from './EnrollmentAlumniProfilesSection.tsx'
 import { EnrollmentCertificateSection } from './EnrollmentCertificateSection.tsx'
@@ -232,6 +233,7 @@ export function EnrollmentPage({ page }: { page: NavPage }) {
       <EnrollmentCertificateSection />
       <EnrollmentAlumniDocumentsSection />
       <EnrollmentAlumniProfilesSection />
+      <EnrollmentAlumniDirectorySection />
       <EnrollmentDocumentsSection />
       <GuardianInvitationsSection />
       <StudentImportSection />

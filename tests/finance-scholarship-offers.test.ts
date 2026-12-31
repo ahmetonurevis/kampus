@@ -120,12 +120,12 @@ test('DOM-FIN-168: CSV puanı virgüllü okunur, sıra isteğe bağlı; hatalı 
   assert.deepEqual(
     parseScholarshipResultsCsv('ad soyad;puan;sıra\nAlara Güven;92,5;1\nCan;88;\n'),
     [
-      { candidateName: 'Alara Güven', score: 92.5, rank: 1 },
-      { candidateName: 'Can', score: 88, rank: null },
+      { line: 2, candidateName: 'Alara Güven', score: 92.5, rank: 1, applicationNo: null },
+      { line: 3, candidateName: 'Can', score: 88, rank: null, applicationNo: null },
     ],
   )
   assert.deepEqual(parseScholarshipResultsCsv('Puan,Ad\n70,Ece'), [
-    { candidateName: 'Ece', score: 70, rank: null },
+    { line: 2, candidateName: 'Ece', score: 70, rank: null, applicationNo: null },
   ])
   for (const raw of [
     'ad soyad;puan\nAlara;doksan',

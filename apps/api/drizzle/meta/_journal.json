@@ -1251,8 +1251,15 @@
     {
       "idx": 178,
       "version": "7",
-      "when": 1798697912273,
-      "tag": "0178_create_scholarship_offers",
+      "when": 1798697527105,
+      "tag": "0178_create_open_days",
+      "breakpoints": true
+    },
+    {
+      "idx": 179,
+      "version": "7",
+      "when": 1798699477240,
+      "tag": "0179_create_scholarship_offers",
       "breakpoints": true
     }
   ]

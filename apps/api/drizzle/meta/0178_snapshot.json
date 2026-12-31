@@ -1,5 +1,5 @@
 {
-  "id": "a76d83fb-c541-4ccc-91d2-d9a04dd43765",
+  "id": "0d04befa-9e58-4674-b32c-a7570f21d44e",
   "prevId": "06a76aa9-2080-4f76-aff3-1e792c5bb7c5",
   "version": "7",
   "dialect": "postgresql",
@@ -40589,455 +40589,6 @@
       },
       "isRLSEnabled": false
     },
-    "public.scholarship_exam_results": {
-      "name": "scholarship_exam_results",
-      "schema": "",
-      "columns": {
-        "institution_id": {
-          "name": "institution_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "academic_year": {
-          "name": "academic_year",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "exam_name": {
-          "name": "exam_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "exam_date": {
-          "name": "exam_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "candidate_name": {
-          "name": "candidate_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "score": {
-          "name": "score",
-          "type": "numeric(7, 2)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rank": {
-          "name": "rank",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "subject_kind": {
-          "name": "subject_kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "subject_id": {
-          "name": "subject_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "source": {
-          "name": "source",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "application_id": {
-          "name": "application_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "recorded_by_user_id": {
-          "name": "recorded_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "archived_at": {
-          "name": "archived_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        }
-      },
-      "indexes": {
-        "scholarship_exam_results_year_idx": {
-          "name": "scholarship_exam_results_year_idx",
-          "columns": [
-            {
-              "expression": "institution_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "academic_year",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "scholarship_exam_results_institution_id_institutions_id_fk": {
-          "name": "scholarship_exam_results_institution_id_institutions_id_fk",
-          "tableFrom": "scholarship_exam_results",
-          "tableTo": "institutions",
-          "columnsFrom": [
-            "institution_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "scholarship_exam_results_pkey": {
-          "name": "scholarship_exam_results_pkey",
-          "columns": [
-            "institution_id",
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "scholarship_exam_results_subject_kind_check": {
-          "name": "scholarship_exam_results_subject_kind_check",
-          "value": "\"scholarship_exam_results\".\"subject_kind\" is null or \"scholarship_exam_results\".\"subject_kind\" in ('prospect', 'student')"
-        },
-        "scholarship_exam_results_subject_check": {
-          "name": "scholarship_exam_results_subject_check",
-          "value": "(\"scholarship_exam_results\".\"subject_kind\" is null) = (\"scholarship_exam_results\".\"subject_id\" is null)"
-        },
-        "scholarship_exam_results_source_check": {
-          "name": "scholarship_exam_results_source_check",
-          "value": "\"scholarship_exam_results\".\"source\" in ('manual', 'csv')"
-        },
-        "scholarship_exam_results_score_check": {
-          "name": "scholarship_exam_results_score_check",
-          "value": "\"scholarship_exam_results\".\"score\" >= 0"
-        },
-        "scholarship_exam_results_rank_check": {
-          "name": "scholarship_exam_results_rank_check",
-          "value": "\"scholarship_exam_results\".\"rank\" is null or \"scholarship_exam_results\".\"rank\" >= 1"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.scholarship_offers": {
-      "name": "scholarship_offers",
-      "schema": "",
-      "columns": {
-        "institution_id": {
-          "name": "institution_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "result_id": {
-          "name": "result_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "program_id": {
-          "name": "program_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "suggested_program_id": {
-          "name": "suggested_program_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "override_reason": {
-          "name": "override_reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "valid_until_date": {
-          "name": "valid_until_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "sent_date": {
-          "name": "sent_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "decided_date": {
-          "name": "decided_date",
-          "type": "date",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "decision_channel": {
-          "name": "decision_channel",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "decided_by_user_id": {
-          "name": "decided_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_by_user_id": {
-          "name": "created_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "archived_at": {
-          "name": "archived_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version": {
-          "name": "version",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 1
-        }
-      },
-      "indexes": {
-        "scholarship_offers_result_idx": {
-          "name": "scholarship_offers_result_idx",
-          "columns": [
-            {
-              "expression": "institution_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "result_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scholarship_offers_program_idx": {
-          "name": "scholarship_offers_program_idx",
-          "columns": [
-            {
-              "expression": "institution_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "program_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scholarship_offers_suggested_program_idx": {
-          "name": "scholarship_offers_suggested_program_idx",
-          "columns": [
-            {
-              "expression": "institution_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "suggested_program_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "scholarship_offers_institution_id_institutions_id_fk": {
-          "name": "scholarship_offers_institution_id_institutions_id_fk",
-          "tableFrom": "scholarship_offers",
-          "tableTo": "institutions",
-          "columnsFrom": [
-            "institution_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "scholarship_offers_result_fkey": {
-          "name": "scholarship_offers_result_fkey",
-          "tableFrom": "scholarship_offers",
-          "tableTo": "scholarship_exam_results",
-          "columnsFrom": [
-            "institution_id",
-            "result_id"
-          ],
-          "columnsTo": [
-            "institution_id",
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "scholarship_offers_program_fkey": {
-          "name": "scholarship_offers_program_fkey",
-          "tableFrom": "scholarship_offers",
-          "tableTo": "scholarship_programs",
-          "columnsFrom": [
-            "institution_id",
-            "program_id"
-          ],
-          "columnsTo": [
-            "institution_id",
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "scholarship_offers_suggested_program_fkey": {
-          "name": "scholarship_offers_suggested_program_fkey",
-          "tableFrom": "scholarship_offers",
-          "tableTo": "scholarship_programs",
-          "columnsFrom": [
-            "institution_id",
-            "suggested_program_id"
-          ],
-          "columnsTo": [
-            "institution_id",
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "scholarship_offers_pkey": {
-          "name": "scholarship_offers_pkey",
-          "columns": [
-            "institution_id",
-            "id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "scholarship_offers_status_check": {
-          "name": "scholarship_offers_status_check",
-          "value": "\"scholarship_offers\".\"status\" in ('draft', 'sent', 'accepted', 'rejected')"
-        },
-        "scholarship_offers_channel_check": {
-          "name": "scholarship_offers_channel_check",
-          "value": "\"scholarship_offers\".\"decision_channel\" is null or \"scholarship_offers\".\"decision_channel\" in ('in_person', 'phone', 'email', 'written')"
-        },
-        "scholarship_offers_sent_check": {
-          "name": "scholarship_offers_sent_check",
-          "value": "(\"scholarship_offers\".\"status\" = 'draft') = (\"scholarship_offers\".\"sent_date\" is null)"
-        },
-        "scholarship_offers_decision_check": {
-          "name": "scholarship_offers_decision_check",
-          "value": "(\"scholarship_offers\".\"status\" in ('accepted', 'rejected')) = (\"scholarship_offers\".\"decided_date\" is not null and \"scholarship_offers\".\"decision_channel\" is not null and \"scholarship_offers\".\"decided_by_user_id\" is not null)"
-        }
-      },
-      "isRLSEnabled": false
-    },
     "public.scholarship_awards": {
       "name": "scholarship_awards",
       "schema": "",
@@ -41288,18 +40839,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "exam_min_score": {
-          "name": "exam_min_score",
-          "type": "numeric(7, 2)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "exam_max_rank": {
-          "name": "exam_max_rank",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -41385,10 +40924,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "scholarship_programs_exam_threshold_check": {
-          "name": "scholarship_programs_exam_threshold_check",
-          "value": "(\"scholarship_programs\".\"exam_min_score\" is null and \"scholarship_programs\".\"exam_max_rank\" is null) or (\"scholarship_programs\".\"percent_basis_points\" is not null and (\"scholarship_programs\".\"exam_min_score\" is null or \"scholarship_programs\".\"exam_min_score\" >= 0) and (\"scholarship_programs\".\"exam_max_rank\" is null or \"scholarship_programs\".\"exam_max_rank\" >= 1))"
-        },
         "scholarship_programs_value_check": {
           "name": "scholarship_programs_value_check",
           "value": "(\"scholarship_programs\".\"percent_basis_points\" is null) <> (\"scholarship_programs\".\"amount_cents\" is null)"
@@ -62819,6 +62354,469 @@
         "prospect_documents_link_status_check": {
           "name": "prospect_documents_link_status_check",
           "value": "\"prospect_documents\".\"student_id\" is null or \"prospect_documents\".\"status\" in ('accepted', 'superseded')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.open_day_registrations": {
+      "name": "open_day_registrations",
+      "schema": "",
+      "columns": {
+        "institution_id": {
+          "name": "institution_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "open_day_id": {
+          "name": "open_day_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "prospect_id": {
+          "name": "prospect_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "interest": {
+          "name": "interest",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "privacy_notice_version": {
+          "name": "privacy_notice_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "privacy_notice_shown_at": {
+          "name": "privacy_notice_shown_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "marketing_sms": {
+          "name": "marketing_sms",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "marketing_email": {
+          "name": "marketing_email",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "marketing_call": {
+          "name": "marketing_call",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'registered'"
+        },
+        "attendance_marked_at": {
+          "name": "attendance_marked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attendance_marked_by_user_id": {
+          "name": "attendance_marked_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "converted_at": {
+          "name": "converted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "converted_by_user_id": {
+          "name": "converted_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "open_day_registrations_prospect_key": {
+          "name": "open_day_registrations_prospect_key",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "open_day_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "prospect_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"open_day_registrations\".\"prospect_id\" is not null and \"open_day_registrations\".\"status\" <> 'cancelled' and \"open_day_registrations\".\"archived_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "open_day_registrations_phone_key": {
+          "name": "open_day_registrations_phone_key",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "open_day_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "phone",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"open_day_registrations\".\"phone\" is not null and \"open_day_registrations\".\"status\" <> 'cancelled' and \"open_day_registrations\".\"archived_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "open_day_registrations_open_day_idx": {
+          "name": "open_day_registrations_open_day_idx",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "open_day_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "open_day_registrations_prospect_idx": {
+          "name": "open_day_registrations_prospect_idx",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "prospect_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "open_day_registrations_institution_id_institutions_id_fk": {
+          "name": "open_day_registrations_institution_id_institutions_id_fk",
+          "tableFrom": "open_day_registrations",
+          "tableTo": "institutions",
+          "columnsFrom": [
+            "institution_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "open_day_registrations_open_day_fkey": {
+          "name": "open_day_registrations_open_day_fkey",
+          "tableFrom": "open_day_registrations",
+          "tableTo": "open_days",
+          "columnsFrom": [
+            "institution_id",
+            "open_day_id"
+          ],
+          "columnsTo": [
+            "institution_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "open_day_registrations_pkey": {
+          "name": "open_day_registrations_pkey",
+          "columns": [
+            "institution_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "open_day_registrations_status_check": {
+          "name": "open_day_registrations_status_check",
+          "value": "\"open_day_registrations\".\"status\" in ('registered', 'attended', 'no_show', 'cancelled')"
+        },
+        "open_day_registrations_person_check": {
+          "name": "open_day_registrations_person_check",
+          "value": "case when \"open_day_registrations\".\"prospect_id\" is null\n        then \"open_day_registrations\".\"full_name\" is not null and \"open_day_registrations\".\"phone\" is not null\n          and \"open_day_registrations\".\"interest\" is not null and \"open_day_registrations\".\"privacy_notice_version\" is not null\n        else \"open_day_registrations\".\"full_name\" is null and \"open_day_registrations\".\"phone\" is null and \"open_day_registrations\".\"email\" is null\n          and \"open_day_registrations\".\"interest\" is null\n        end"
+        },
+        "open_day_registrations_notice_check": {
+          "name": "open_day_registrations_notice_check",
+          "value": "(\"open_day_registrations\".\"privacy_notice_version\" is null) = (\"open_day_registrations\".\"privacy_notice_shown_at\" is null)"
+        },
+        "open_day_registrations_consent_check": {
+          "name": "open_day_registrations_consent_check",
+          "value": "\"open_day_registrations\".\"prospect_id\" is null or not (\"open_day_registrations\".\"marketing_sms\" or \"open_day_registrations\".\"marketing_email\" or \"open_day_registrations\".\"marketing_call\")"
+        },
+        "open_day_registrations_attendance_check": {
+          "name": "open_day_registrations_attendance_check",
+          "value": "(\"open_day_registrations\".\"attendance_marked_at\" is null) = (\"open_day_registrations\".\"attendance_marked_by_user_id\" is null)\n        and (\"open_day_registrations\".\"status\" not in ('attended', 'no_show') or \"open_day_registrations\".\"attendance_marked_at\" is not null)"
+        },
+        "open_day_registrations_cancelled_check": {
+          "name": "open_day_registrations_cancelled_check",
+          "value": "(\"open_day_registrations\".\"status\" = 'cancelled') = (\"open_day_registrations\".\"cancelled_at\" is not null)"
+        },
+        "open_day_registrations_converted_check": {
+          "name": "open_day_registrations_converted_check",
+          "value": "(\"open_day_registrations\".\"converted_at\" is null) = (\"open_day_registrations\".\"converted_by_user_id\" is null)\n        and (\"open_day_registrations\".\"converted_at\" is null or (\"open_day_registrations\".\"prospect_id\" is not null and \"open_day_registrations\".\"status\" = 'attended'))"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.open_days": {
+      "name": "open_days",
+      "schema": "",
+      "columns": {
+        "institution_id": {
+          "name": "institution_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "calendar_event_id": {
+          "name": "calendar_event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "capacity": {
+          "name": "capacity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "open_days_calendar_event_key": {
+          "name": "open_days_calendar_event_key",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "calendar_event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "open_days_institution_id_institutions_id_fk": {
+          "name": "open_days_institution_id_institutions_id_fk",
+          "tableFrom": "open_days",
+          "tableTo": "institutions",
+          "columnsFrom": [
+            "institution_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "open_days_calendar_event_fkey": {
+          "name": "open_days_calendar_event_fkey",
+          "tableFrom": "open_days",
+          "tableTo": "school_calendar_events",
+          "columnsFrom": [
+            "institution_id",
+            "calendar_event_id"
+          ],
+          "columnsTo": [
+            "institution_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "open_days_pkey": {
+          "name": "open_days_pkey",
+          "columns": [
+            "institution_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "open_days_capacity_check": {
+          "name": "open_days_capacity_check",
+          "value": "\"open_days\".\"capacity\" between 1 and 500"
         }
       },
       "isRLSEnabled": false

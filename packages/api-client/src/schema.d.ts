@@ -4380,6 +4380,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/prospects/open-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tanıtım günlerini listele
+         * @description Tanıtım günleri; başlık, gün, saat, yer ve durum bağlı takvim etkinliğindendir. `when=upcoming` bugün ve sonrası (en yakın önce), `past` geçmiş, verilmezse hepsi (en yeni önce). Kontenjan, yer tutan ve katılan sayıları ile boş yer döner. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["listOpenDays"];
+        put?: never;
+        /**
+         * Tanıtım günü ekle
+         * @description Başlık, gün, başlangıç ve bitiş saati (SS:DD, bitiş başlangıçtan sonra), yer ve kontenjan (1–500). Okul takvimine mevcut `other` türünde, tüm kurum hedefli **taslak** etkinlik açılır ve tanıtım günü ona bağlanır (K-559); kayıt almak için etkinlik takvimden yayımlanır. `Idempotency-Key` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["createOpenDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/open-days/{openDayId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tanıtım günü ayrıntısı
+         * @description Olmayan ya da başka kurumun tanıtım günü 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["getOpenDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Tanıtım günü kontenjanını değiştir
+         * @description Yalnız kontenjan; başlık, gün, saat ve yer takvim etkinliğinden düzenlenir. Kontenjan yer tutan kayıt sayısının altına inemez: 422 `open_day_capacity_below_registrations` (K-559). `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        patch: operations["updateOpenDay"];
+        trace?: never;
+    };
+    "/api/v1/prospects/open-days/{openDayId}/registrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tanıtım günü kayıtları
+         * @description Etkinliğin kayıtları, kayıt sırasıyla. Mevcut adayın adı ve iletişimi aday kartından okunur (kopyalanmaz). `q` ad, telefon ve e-postada arar; `status` süzer. Olmayan ya da başka kurumun tanıtım günü 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["listOpenDayRegistrations"];
+        put?: never;
+        /**
+         * Tanıtım gününe kayıt al
+         * @description Mevcut aday (`kind: 'prospect'`, `prospectId`) ya da yeni ziyaretçi (`kind: 'visitor'`: ad, telefon, isteğe bağlı e-posta, ilgilenilen sınıf/seviye, gösterilen aydınlatma sürümü, kanal bazında ticari ileti izni; izin varsayılan kapalı, DOM-KAY-003/-004). Yalnız yayımlanmış etkinliğe (422 `open_day_not_published`, iptalde `open_day_cancelled`) ve günü geçmemişken (422 `open_day_ended`). Kurumda olmayan aday 422 `open_day_prospect_not_found`. Aynı aday ya da telefon iptal edilmemiş kayıtla 409 `open_day_registration_duplicate`; kontenjan doluysa 422 `open_day_full`, bekleme listesi yok (K-559). Ad, telefon ve e-posta loglanmaz. `Idempotency-Key` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["registerForOpenDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/open-days/{openDayId}/registrations/{registrationId}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Katıldı/gelmedi işaretle
+         * @description Etkinlik günü ve sonrasında (Europe/Istanbul; önce 422 `open_day_not_started`), yayımlanmış etkinlikte (422 `open_day_not_published`). İşaret düzeltilebilir; iptal edilen kayıt 422 `open_day_registration_cancelled`, adaya dönüşen katılımcı "gelmedi" yapılamaz (422 `open_day_registration_converted`), aynı işaret 422 `open_day_attendance_unchanged`. `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["markOpenDayAttendance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/open-days/{openDayId}/registrations/{registrationId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Kaydı iptal et
+         * @description Kayıt kontenjandaki yerini boşaltır. Yalnız katılımı işaretlenmemiş kayıt: işaretliyse 422 `open_day_attendance_marked`, iptal edilmişse 422 `open_day_registration_cancelled`. `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["cancelOpenDayRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/open-days/{openDayId}/registrations/{registrationId}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Katılımcıyı aday kaydına dönüştür
+         * @description Katılan ve aday kaydı olmayan ziyaretçiden tek işlemde aday açılır (K-560): kaynak "Tanıtım günü"; telefon, e-posta, ilgi, aydınlatma sürümü ve ticari ileti izinleri kayıttan gelir; gövde aday adı, kampüs, (dil okulu ve kursta) 18 yaş altı seçimi ve isteğe bağlı kardeş adaydır. 18 yaş altında ziyaretçi veli adıdır. Aday ekleme kuralları aynen uygulanır (409 `prospect_duplicate`, `prospect_contact_shared`, 422 `branch_unavailable`, `prospect_age_required` …). Katılmayan 422 `open_day_registration_not_attended`, aday kaydı olan 422 `open_day_registration_has_prospect`. Kayıttan iletişim verisi silinir, aday kartında tanıtım günü katılımı görünür. `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. `Idempotency-Key` zorunlu. Başarı 201; yanıt aday kaydının komut sonucudur. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["convertOpenDayRegistration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/{prospectId}/open-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Adayın tanıtım günü katılımı
+         * @description Adayın tanıtım günü kayıtları (en yeni etkinlik önce): etkinlik, kayıt durumu ve adayın bu katılımdan açılıp açılmadığı. Olmayan ya da başka kurumun adayı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["listProspectOpenDays"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/prospects/document-types": {
         parameters: {
             query?: never;
@@ -25569,6 +25721,82 @@ export interface components {
             uncoded: components["schemas"]["CampaignFunnelCountsInput"];
             rows: components["schemas"]["CampaignFunnelRowInput"][];
         };
+        OpenDayInput: {
+            id: string;
+            /** @description Bağlı okul takvimi etkinliği; yayım ve iptal oradadır */
+            calendarEventId: string;
+            /** @description Takvim etkinliğinin sürümü; takvim yayım ve iptal uçlarının `If-Match` değeri */
+            calendarVersion: number;
+            title: string;
+            /** @description Etkinlik günü (`YYYY-MM-DD`, Europe/Istanbul) */
+            date: string;
+            /** @description Başlangıç saati (SS:DD, Europe/Istanbul) */
+            startTime: string | null;
+            endTime: string | null;
+            location: string | null;
+            /**
+             * @description Takvim etkinliğinin durumu
+             * @enum {string}
+             */
+            status: "draft" | "published" | "cancelled";
+            cancelReason: string | null;
+            capacity: number;
+            /** @description Kontenjandan yer tutan (iptal edilmemiş) kayıt */
+            seated: number;
+            /** @description Katılan */
+            attended: number;
+            /** @description Boş yer */
+            remaining: number;
+            createdAt: string;
+            updatedAt: string;
+            /** @description Kontenjan değişikliğinin `If-Match` değeri */
+            version: number;
+        };
+        OpenDayRegistrationInput: {
+            id: string;
+            /**
+             * @description Kaydın açılış biçimi: mevcut aday ya da ziyaretçi (adaya dönüşse de)
+             * @enum {string}
+             */
+            kind: "prospect" | "visitor";
+            /** @description Aday kaydı; ziyaretçide dönüşünce dolar */
+            prospectId: string | null;
+            /** @description Ziyaretçide kendi adı, adayda aday kartındaki ad */
+            name: string | null;
+            phone: string | null;
+            email: string | null;
+            interest: string | null;
+            /** @description Ziyaretçinin ticari ileti izni; aday kaydında aday kartındadır (`null`) */
+            marketingConsent: {
+                sms: boolean;
+                email: boolean;
+                call: boolean;
+            } | null;
+            /** @description Ziyaretçiye gösterilen aydınlatma */
+            privacyNoticeVersion: string | null;
+            /** @enum {string} */
+            status: "registered" | "attended" | "no_show" | "cancelled";
+            registeredAt: string;
+            attendanceMarkedAt: string | null;
+            /** @description Ziyaretçinin adaya dönüştüğü an */
+            convertedAt: string | null;
+            /** @description Katılım, iptal ve dönüşümün `If-Match` değeri */
+            version: number;
+        };
+        ProspectOpenDayInput: {
+            registrationId: string;
+            openDayId: string;
+            title: string;
+            date: string;
+            startTime: string | null;
+            /** @enum {string} */
+            eventStatus: "draft" | "published" | "cancelled";
+            /** @enum {string} */
+            status: "registered" | "attended" | "no_show" | "cancelled";
+            registeredAt: string;
+            /** @description Bu katılımdan aday açıldıysa an */
+            convertedAt: string | null;
+        };
         ProspectDocumentTypeInput: {
             /** @description Tür kimliği: varsayılan türde türün kendisi, eklenen türde UUID */
             id: string;
@@ -30656,6 +30884,82 @@ export interface components {
             /** @description Kampanya koduyla açılmamış adaylar */
             uncoded: components["schemas"]["CampaignFunnelCounts"];
             rows: components["schemas"]["CampaignFunnelRow"][];
+        };
+        OpenDay: {
+            id: string;
+            /** @description Bağlı okul takvimi etkinliği; yayım ve iptal oradadır */
+            calendarEventId: string;
+            /** @description Takvim etkinliğinin sürümü; takvim yayım ve iptal uçlarının `If-Match` değeri */
+            calendarVersion: number;
+            title: string;
+            /** @description Etkinlik günü (`YYYY-MM-DD`, Europe/Istanbul) */
+            date: string;
+            /** @description Başlangıç saati (SS:DD, Europe/Istanbul) */
+            startTime: string | null;
+            endTime: string | null;
+            location: string | null;
+            /**
+             * @description Takvim etkinliğinin durumu
+             * @enum {string}
+             */
+            status: "draft" | "published" | "cancelled";
+            cancelReason: string | null;
+            capacity: number;
+            /** @description Kontenjandan yer tutan (iptal edilmemiş) kayıt */
+            seated: number;
+            /** @description Katılan */
+            attended: number;
+            /** @description Boş yer */
+            remaining: number;
+            createdAt: string;
+            updatedAt: string;
+            /** @description Kontenjan değişikliğinin `If-Match` değeri */
+            version: number;
+        };
+        OpenDayRegistration: {
+            id: string;
+            /**
+             * @description Kaydın açılış biçimi: mevcut aday ya da ziyaretçi (adaya dönüşse de)
+             * @enum {string}
+             */
+            kind: "prospect" | "visitor";
+            /** @description Aday kaydı; ziyaretçide dönüşünce dolar */
+            prospectId: string | null;
+            /** @description Ziyaretçide kendi adı, adayda aday kartındaki ad */
+            name: string | null;
+            phone: string | null;
+            email: string | null;
+            interest: string | null;
+            /** @description Ziyaretçinin ticari ileti izni; aday kaydında aday kartındadır (`null`) */
+            marketingConsent: {
+                sms: boolean;
+                email: boolean;
+                call: boolean;
+            } | null;
+            /** @description Ziyaretçiye gösterilen aydınlatma */
+            privacyNoticeVersion: string | null;
+            /** @enum {string} */
+            status: "registered" | "attended" | "no_show" | "cancelled";
+            registeredAt: string;
+            attendanceMarkedAt: string | null;
+            /** @description Ziyaretçinin adaya dönüştüğü an */
+            convertedAt: string | null;
+            /** @description Katılım, iptal ve dönüşümün `If-Match` değeri */
+            version: number;
+        };
+        ProspectOpenDay: {
+            registrationId: string;
+            openDayId: string;
+            title: string;
+            date: string;
+            startTime: string | null;
+            /** @enum {string} */
+            eventStatus: "draft" | "published" | "cancelled";
+            /** @enum {string} */
+            status: "registered" | "attended" | "no_show" | "cancelled";
+            registeredAt: string;
+            /** @description Bu katılımdan aday açıldıysa an */
+            convertedAt: string | null;
         };
         ProspectDocumentType: {
             /** @description Tür kimliği: varsayılan türde türün kendisi, eklenen türde UUID */
@@ -58513,7 +58817,7 @@ export interface operations {
                     branchId: string;
                     interest: string;
                     /** @enum {string} */
-                    source: "Web sitesi" | "Veli referansı" | "Kampüs ziyareti" | "Telefon" | "Bursluluk sınavı" | "Sosyal medya" | "Kurumsal anlaşma";
+                    source: "Web sitesi" | "Veli referansı" | "Kampüs ziyareti" | "Telefon" | "Bursluluk sınavı" | "Sosyal medya" | "Kurumsal anlaşma" | "Tanıtım günü";
                     referrerStudentId?: string;
                     campaignCode?: string;
                     minor?: boolean;
@@ -61090,6 +61394,1089 @@ export interface operations {
             };
             /** @description Default Response */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listOpenDays: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                /** @description Başlıkta arama, Türkçe harf duyarsız */
+                q?: string;
+                /** @description Takvim durumu */
+                status?: "draft" | "published" | "cancelled";
+                /** @description `upcoming`: bugün ve sonrası (en yakın önce); `past`: geçmiş (en yeni önce) */
+                when?: "upcoming" | "past";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OpenDay"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createOpenDay: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Yeni tanıtım günü; takvimde taslak etkinlik olarak açılır */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Takvimde görünen başlık (2–120) */
+                    title: string;
+                    /** @description Etkinlik günü (YYYY-MM-DD, Europe/Istanbul) */
+                    date: string;
+                    /** @description Başlangıç saati (SS:DD, Europe/Istanbul) */
+                    startTime: string;
+                    /** @description Bitiş saati (SS:DD, Europe/Istanbul) */
+                    endTime: string;
+                    /** @description Yer (2–160) */
+                    location: string;
+                    /** @description Kişi kontenjanı (1–500) */
+                    capacity: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OpenDay"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getOpenDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                openDayId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OpenDay"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateOpenDay: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                openDayId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Kontenjan değişikliği; başlık, gün, saat ve yer takvim etkinliğinden düzenlenir */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Kişi kontenjanı (1–500) */
+                    capacity: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OpenDay"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listOpenDayRegistrations: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                /** @description Ad, telefon ve e-postada arama */
+                q?: string;
+                status?: "registered" | "attended" | "no_show" | "cancelled";
+            };
+            header?: never;
+            path: {
+                openDayId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OpenDayRegistration"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    registerForOpenDay: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path: {
+                openDayId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Mevcut adayın (`prospect`) ya da yeni ziyaretçinin (`visitor`) kaydı */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "prospect";
+                    /** @description Mevcut aday kaydı */
+                    prospectId: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "visitor";
+                    /** @description Ziyaretçinin adı soyadı (2–80) */
+                    fullName: string;
+                    /** @description Telefon (05XXXXXXXXX); aynı etkinlikte tekil */
+                    phone: string;
+                    /** @description İsteğe bağlı e-posta; boş metin "yok" */
+                    email?: "" | string;
+                    /** @description İlgilenilen sınıf, düzey ya da seviye (2–200) */
+                    interest: string;
+                    /** @description Ziyaretçiye gösterilen aydınlatma metninin sürümü (DOM-KAY-003) */
+                    privacyNoticeVersion: string;
+                    /** @description Kanal bazında ticari ileti izni; verilmeyen kanal kapalı (DOM-KAY-004) */
+                    marketingConsent?: {
+                        sms?: boolean;
+                        email?: boolean;
+                        call?: boolean;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OpenDayRegistration"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    markOpenDayAttendance: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                openDayId: string;
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Etkinlik günü katılım işareti */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description `true` katıldı, `false` gelmedi */
+                    attended: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OpenDayRegistration"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancelOpenDayRegistration: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                openDayId: string;
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OpenDayRegistration"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    convertOpenDayRegistration: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                openDayId: string;
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Katılımcıdan aday kaydı; iletişim, ilgi ve izinler kayıttan gelir */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Aday öğrencinin adı soyadı (2–80) */
+                    name: string;
+                    branchId: string;
+                    /** @description Dil okulu ve kursta zorunlu; 18 yaş altında ziyaretçi veli olarak yazılır */
+                    minor?: boolean;
+                    /** @description İletişimi paylaşan kardeş aday (DOM-KAY-031) */
+                    siblingOfId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CommandResult"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listProspectOpenDays: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Aday kimliği */
+                prospectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ProspectOpenDay"][];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

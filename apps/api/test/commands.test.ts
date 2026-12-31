@@ -366,6 +366,11 @@ const ONUR_IDEMPOTENT_ENDPOINTS = [
   // Personelin kendi izin talebi; yönetici talebi gibi çift gönderim ikinci talebi açmaz
   // (routes/finance-staff-self-service.ts; DOM-FIN-166, ON-189).
   'POST /api/v1/finance/my-leave-requests',
+  // Tanıtım günü, kaydı ve katılımcının adaya dönüşümü; çift tıklama ikinci etkinliği, kaydı ya da
+  // adayı açmaz (routes/prospect-open-days.ts; DOM-KAY-046, ON-135).
+  'POST /api/v1/prospects/open-days',
+  'POST /api/v1/prospects/open-days/{openDayId}/registrations',
+  'POST /api/v1/prospects/open-days/{openDayId}/registrations/{registrationId}/convert',
   // Bursluluk sınavı sonucu, CSV aktarımı ve burs teklifi; çift tıklama ikinci sonucu ya da
   // teklifi yazmaz (routes/finance-scholarship-offers.ts; DOM-FIN-168, ON-137).
   'POST /api/v1/finance/scholarship-exam-results',

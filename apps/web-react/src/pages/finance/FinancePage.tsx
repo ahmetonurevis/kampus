@@ -62,6 +62,10 @@ const ScholarshipFundsSection = lazy(async () => ({
 const ScholarshipsSection = lazy(async () => ({
   default: (await import('./ScholarshipsSection.tsx')).ScholarshipsSection,
 }))
+const ProspectScholarshipExamsSection = lazy(async () => ({
+  default: (await import('../crm/ProspectScholarshipExamsSection.tsx'))
+    .ProspectScholarshipExamsSection,
+}))
 const FinanceScholarshipOffersSection = lazy(async () => ({
   default: (await import('./FinanceScholarshipOffersSection.tsx')).FinanceScholarshipOffersSection,
 }))
@@ -320,6 +324,7 @@ const VIEWS = {
   corporate: { label: 'Kurumsal müşteriler', param: 'kurumsal' },
   scholarships: { label: 'Burslar', param: 'burs' },
   scholarshipFunds: { label: 'Burs fonları', param: 'burs-fonu' },
+  scholarshipExams: { label: 'Bursluluk sınavları', param: 'bursluluk' },
   scholarshipOffers: { label: 'Burs teklifleri', param: 'burs-teklifi' },
   freeTuition: { label: 'Ücretsiz okutma', param: 'ucretsiz' },
   referrals: { label: 'Referans hakları', param: 'referans' },
@@ -487,6 +492,8 @@ const VIEW_OPTIONS = Object.entries(VIEWS).map(([value, view]) => ({
  * yönetici yazar, onay yöneticide (K-529).
  * Okul takvimi (DOM-FIN-163) ikisine açıktır; etkinliği ikisi de yazar, yayımlar ve iptal eder
  * (K-544).
+ * Bursluluk sınavları (DOM-KAY-047) yalnız yöneticidedir: sınav ve oturumu yönetici tanımlar
+ * (K-566); ön büro aynı bölümü Aday Öğrenciler sayfasında (`?gorunum=bursluluk`) kullanır.
  * Burs teklifleri (DOM-FIN-168) ikisine açıktır; ön büro yalnız görür, sonuç, teklif ve kararı
  * yönetici yazar (K-563).
  * Yemek aboneliği (DOM-FIN-164) ikisine açıktır; kesim ayarı yöneticide, gün iptalini ikisi de
@@ -538,6 +545,7 @@ const viewOptionsFor = (institutionType: string | undefined, isManager: boolean)
       value === 'healthAccessLog' ||
       value === 'teacherFeedback' ||
       value === 'staffChangeRequests' ||
+      value === 'scholarshipExams' ||
       value === 'hourlyPayouts'
     )
       return isManager
@@ -658,6 +666,7 @@ export function FinancePage({ page }: { page: NavPage }) {
           />
         ) : null}
         {tab === 'scholarshipFunds' ? <ScholarshipFundsSection canManage={isManager} /> : null}
+        {tab === 'scholarshipExams' ? <ProspectScholarshipExamsSection canManage /> : null}
         {tab === 'scholarshipOffers' ? (
           <FinanceScholarshipOffersSection
             canManage={isManager}

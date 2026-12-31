@@ -20214,6 +20214,364 @@
           "convertedAt"
         ]
       },
+      "ScholarshipExamSessionInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "calendarEventId": {
+            "type": "string",
+            "description": "Bağlı okul takvimi etkinliği; yayım ve iptal oradadır"
+          },
+          "calendarVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Takvim etkinliğinin sürümü; takvim yayım ve iptal uçlarının `If-Match` değeri"
+          },
+          "date": {
+            "type": "string",
+            "description": "Oturum günü (`YYYY-MM-DD`, Europe/Istanbul)"
+          },
+          "startTime": {
+            "description": "Başlangıç saati (SS:DD, Europe/Istanbul)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endTime": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "location": {
+            "description": "Yer ve salon",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "cancelled"
+            ],
+            "description": "Takvim etkinliğinin durumu"
+          },
+          "cancelReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "gradeLevels": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "Başvurulabilir sınıf düzeyleri"
+          },
+          "applicationDeadline": {
+            "type": "string",
+            "description": "Son başvuru günü (dahil)"
+          },
+          "seated": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Etkin başvuru sayısı"
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Boş yer"
+          },
+          "outsideExamWindow": {
+            "type": "boolean",
+            "description": "Oturum günü ocak–mart penceresinin dışında (DOM-FIN-025; yalnız uyarı)"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Oturum değişikliğinin `If-Match` değeri"
+          }
+        },
+        "required": [
+          "id",
+          "calendarEventId",
+          "calendarVersion",
+          "date",
+          "startTime",
+          "endTime",
+          "location",
+          "status",
+          "cancelReason",
+          "capacity",
+          "gradeLevels",
+          "applicationDeadline",
+          "seated",
+          "remaining",
+          "outsideExamWindow",
+          "version"
+        ]
+      },
+      "ScholarshipExamInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Burs eğitim yılının başladığı yıl"
+          },
+          "applicationCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Etkin başvuru sayısı"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScholarshipExamSessionInput"
+            },
+            "description": "Oturumlar, gün ve saat sırasıyla"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "academicYear",
+          "applicationCount",
+          "createdAt",
+          "version",
+          "sessions"
+        ]
+      },
+      "ScholarshipExamApplicationInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "applicationNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Kurumda sıralı ve tekil başvuru numarası"
+          },
+          "examId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "prospect",
+              "applicant"
+            ],
+            "description": "Mevcut aday ya da yeni başvurucu"
+          },
+          "prospectId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "studentName": {
+            "description": "Adayda aday kartındaki ad",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeLevel": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "guardianName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "guardianPhone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "guardianEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "marketingConsent": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "sms": {
+                    "type": "boolean"
+                  },
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "call": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "sms",
+                  "email",
+                  "call"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yeni başvurucunun ticari ileti izni; adayda aday kartındadır (`null`)"
+          },
+          "privacyNoticeVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "cancelled"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "resultId": {
+            "description": "Bağlı sınav sonucu (ON-137); doluysa başvuru değişmez",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Oturum değiştirme ve iptalin `If-Match` değeri"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "startTime": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "endTime": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published",
+                      "cancelled"
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "startTime",
+                  "endTime",
+                  "location",
+                  "status"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seçilen oturum (sınav giriş belgesi)"
+          }
+        },
+        "required": [
+          "id",
+          "applicationNo",
+          "examId",
+          "sessionId",
+          "kind",
+          "prospectId",
+          "studentName",
+          "gradeLevel",
+          "guardianName",
+          "guardianPhone",
+          "guardianEmail",
+          "marketingConsent",
+          "privacyNoticeVersion",
+          "status",
+          "cancelledAt",
+          "createdAt",
+          "resultId",
+          "version",
+          "session"
+        ]
+      },
       "ProspectReminderSequenceInput": {
         "type": "object",
         "properties": {
@@ -42456,6 +42814,369 @@
           "status",
           "registeredAt",
           "convertedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ScholarshipExamSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "calendarEventId": {
+            "type": "string",
+            "description": "Bağlı okul takvimi etkinliği; yayım ve iptal oradadır"
+          },
+          "calendarVersion": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Takvim etkinliğinin sürümü; takvim yayım ve iptal uçlarının `If-Match` değeri"
+          },
+          "date": {
+            "type": "string",
+            "description": "Oturum günü (`YYYY-MM-DD`, Europe/Istanbul)"
+          },
+          "startTime": {
+            "description": "Başlangıç saati (SS:DD, Europe/Istanbul)",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endTime": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "location": {
+            "description": "Yer ve salon",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "published",
+              "cancelled"
+            ],
+            "description": "Takvim etkinliğinin durumu"
+          },
+          "cancelReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "gradeLevels": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "Başvurulabilir sınıf düzeyleri"
+          },
+          "applicationDeadline": {
+            "type": "string",
+            "description": "Son başvuru günü (dahil)"
+          },
+          "seated": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Etkin başvuru sayısı"
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Boş yer"
+          },
+          "outsideExamWindow": {
+            "type": "boolean",
+            "description": "Oturum günü ocak–mart penceresinin dışında (DOM-FIN-025; yalnız uyarı)"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Oturum değişikliğinin `If-Match` değeri"
+          }
+        },
+        "required": [
+          "id",
+          "calendarEventId",
+          "calendarVersion",
+          "date",
+          "startTime",
+          "endTime",
+          "location",
+          "status",
+          "cancelReason",
+          "capacity",
+          "gradeLevels",
+          "applicationDeadline",
+          "seated",
+          "remaining",
+          "outsideExamWindow",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ScholarshipExam": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "academicYear": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Burs eğitim yılının başladığı yıl"
+          },
+          "applicationCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Etkin başvuru sayısı"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScholarshipExamSession"
+            },
+            "description": "Oturumlar, gün ve saat sırasıyla"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "academicYear",
+          "applicationCount",
+          "createdAt",
+          "version",
+          "sessions"
+        ],
+        "additionalProperties": false
+      },
+      "ScholarshipExamApplication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "applicationNo": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Kurumda sıralı ve tekil başvuru numarası"
+          },
+          "examId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "prospect",
+              "applicant"
+            ],
+            "description": "Mevcut aday ya da yeni başvurucu"
+          },
+          "prospectId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "studentName": {
+            "description": "Adayda aday kartındaki ad",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gradeLevel": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "guardianName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "guardianPhone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "guardianEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "marketingConsent": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "sms": {
+                    "type": "boolean"
+                  },
+                  "email": {
+                    "type": "boolean"
+                  },
+                  "call": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "sms",
+                  "email",
+                  "call"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yeni başvurucunun ticari ileti izni; adayda aday kartındadır (`null`)"
+          },
+          "privacyNoticeVersion": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "cancelled"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "resultId": {
+            "description": "Bağlı sınav sonucu (ON-137); doluysa başvuru değişmez",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Oturum değiştirme ve iptalin `If-Match` değeri"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "startTime": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "endTime": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published",
+                      "cancelled"
+                    ]
+                  }
+                },
+                "required": [
+                  "date",
+                  "startTime",
+                  "endTime",
+                  "location",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Seçilen oturum (sınav giriş belgesi)"
+          }
+        },
+        "required": [
+          "id",
+          "applicationNo",
+          "examId",
+          "sessionId",
+          "kind",
+          "prospectId",
+          "studentName",
+          "gradeLevel",
+          "guardianName",
+          "guardianPhone",
+          "guardianEmail",
+          "marketingConsent",
+          "privacyNoticeVersion",
+          "status",
+          "cancelledAt",
+          "createdAt",
+          "resultId",
+          "version",
+          "session"
         ],
         "additionalProperties": false
       },
@@ -84145,7 +84866,7 @@
                             ]
                           },
                           "applicationId": {
-                            "description": "ON-136 başvurusu; bugün boş",
+                            "description": "Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş",
                             "type": [
                               "string",
                               "null"
@@ -84461,7 +85182,7 @@
         "tags": [
           "finance-scholarships"
         ],
-        "description": "Sınav adı, günü, eğitim yılı, puan ve isteğe bağlı sıra. Kurumdaki aday ya da öğrenci (`subject`) seçilirse ad kayıttan alınır (başka kurumun kaydı 404); seçilmezse `candidateName` yazılır. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "description": "Sınav adı, günü, eğitim yılı, puan ve isteğe bağlı sıra. Kurumdaki aday ya da öğrenci (`subject`) seçilirse ad kayıttan alınır (başka kurumun kaydı 404); seçilmezse `candidateName` yazılır. Bursluluk sınavı başvurusu (`applicationId`, ON-136) seçilirse ad ve mevcut aday bağı başvurudan gelir (K-567): başka kurumun başvurusu 404, iptal edilmiş 422 `scholarship_result_application_cancelled`, sınavı başka eğitim yılında 422 `scholarship_result_application_year`, sonucu zaten girilmiş 409 `scholarship_result_application_exists`. Üç seçenekten tam biri verilir. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
         "requestBody": {
           "required": true,
           "content": {
@@ -84519,6 +85240,11 @@
                     "type": "string",
                     "minLength": 2,
                     "maxLength": 120
+                  },
+                  "applicationId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
                 "required": [
@@ -84615,7 +85341,7 @@
                           ]
                         },
                         "applicationId": {
-                          "description": "ON-136 başvurusu; bugün boş",
+                          "description": "Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş",
                           "type": [
                             "string",
                             "null"
@@ -84928,7 +85654,7 @@
         "tags": [
           "finance-scholarships"
         ],
-        "description": "Başlıklı CSV (`ad soyad;puan;sıra`; sıra isteğe bağlı, puan virgüllü olabilir), en çok 2.000 satır. Tek hatalı satırda hiçbir sonuç yazılmaz: 422 `scholarship_result_csv_invalid` (ileti satır numarasını verir). Aktarılan sonuçlar kurum kaydına bağlanmaz. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "description": "Başlıklı CSV (`ad soyad;puan;sıra`; sıra isteğe bağlı, puan virgüllü olabilir), en çok 2.000 satır. Tek hatalı satırda hiçbir sonuç yazılmaz: 422 `scholarship_result_csv_invalid` (ileti satır numarasını verir). İsteğe bağlı `başvuru no` sütunu satırı bursluluk başvurusuna bağlar (K-567): ad ve mevcut aday bağı başvurudan gelir, ad hücresi boş bırakılabilir, yazılırsa başvurudaki adla aynı olmalıdır; bulunamayan, iptal edilmiş, başka yılın, sonucu zaten girilmiş ya da dosyada yinelenen numara satır hatasıdır. Numarasız satır kurum kaydına bağlanmaz. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
         "requestBody": {
           "required": true,
           "content": {
@@ -85381,7 +86107,7 @@
                           ]
                         },
                         "applicationId": {
-                          "description": "ON-136 başvurusu; bugün boş",
+                          "description": "Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş",
                           "type": [
                             "string",
                             "null"
@@ -85798,7 +86524,7 @@
                           ]
                         },
                         "applicationId": {
-                          "description": "ON-136 başvurusu; bugün boş",
+                          "description": "Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş",
                           "type": [
                             "string",
                             "null"
@@ -86253,7 +86979,7 @@
                           ]
                         },
                         "applicationId": {
-                          "description": "ON-136 başvurusu; bugün boş",
+                          "description": "Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş",
                           "type": [
                             "string",
                             "null"
@@ -86670,7 +87396,7 @@
                           ]
                         },
                         "applicationId": {
-                          "description": "ON-136 başvurusu; bugün boş",
+                          "description": "Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş",
                           "type": [
                             "string",
                             "null"
@@ -106801,6 +107527,1639 @@
                       "items": {
                         "$ref": "#/components/schemas/ProspectOpenDay"
                       }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/scholarship-exams": {
+      "get": {
+        "operationId": "listScholarshipExams",
+        "summary": "Bursluluk sınavlarını listele",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Sınavlar yeni eğitim yılı önce; her sınav oturumlarıyla (gün, saat, yer/salon ve durum bağlı takvim etkinliğinden; kontenjan, boş yer, sınıf düzeyleri, son başvuru günü, ocak–mart penceresi dışı uyarısı) ve etkin başvuru sayısıyla döner. `q` sınav adında arar, `academicYear` süzer. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "description": "Sayfa numarası"
+          },
+          {
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "description": "Sayfa boyutu (≤ 100)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Sınav adında arama, Türkçe harf duyarsız"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100
+            },
+            "in": "query",
+            "name": "academicYear",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ScholarshipExam"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createScholarshipExam",
+        "summary": "Bursluluk sınavı ekle",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Sınav adı (2–120) ve bursun geçerli olacağı eğitim yılı. Oturumlar ayrıca eklenir. `Idempotency-Key` zorunlu. Yalnız `yonetici` (ön büro 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120,
+                    "description": "Sınav adı; oturumların takvim başlığıdır (2–120)"
+                  },
+                  "academicYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100,
+                    "description": "Bursun geçerli olacağı eğitim yılının başladığı yıl"
+                  }
+                },
+                "required": [
+                  "name",
+                  "academicYear"
+                ],
+                "additionalProperties": false,
+                "description": "Yeni bursluluk sınavı; oturumlar ayrıca eklenir"
+              }
+            }
+          },
+          "description": "Yeni bursluluk sınavı; oturumlar ayrıca eklenir"
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ScholarshipExam"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/scholarship-exams/{examId}": {
+      "get": {
+        "operationId": "getScholarshipExam",
+        "summary": "Bursluluk sınavı ayrıntısı",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Sınav ve oturumları. Olmayan ya da başka kurumun sınavı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "examId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ScholarshipExam"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/scholarship-exams/{examId}/sessions": {
+      "post": {
+        "operationId": "createScholarshipExamSession",
+        "summary": "Sınav oturumu ekle",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Gün, başlangıç ve bitiş saati (SS:DD, bitiş başlangıçtan sonra), yer/salon, kontenjan (1–1000), başvurulabilir sınıf düzeyleri (1–12) ve son başvuru günü (oturum gününden sonra olamaz). Okul takvimine mevcut `other` türünde, tüm kurum hedefli, sınav adıyla **taslak** etkinlik açılır (K-566); başvuru almak için etkinlik takvimden yayımlanır. Ocak–mart dışındaki gün engellenmez, yanıtta `outsideExamWindow` uyarısı döner (DOM-FIN-025). `Idempotency-Key` zorunlu. Yanıt sınavın kendisidir. Yalnız `yonetici` (ön büro 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "description": "Oturum günü (YYYY-MM-DD, Europe/Istanbul)"
+                  },
+                  "startTime": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                    "description": "Başlangıç saati (SS:DD, Europe/Istanbul)"
+                  },
+                  "endTime": {
+                    "type": "string",
+                    "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                    "description": "Bitiş saati (SS:DD, Europe/Istanbul)"
+                  },
+                  "location": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160,
+                    "description": "Yer ve salon (2–160)"
+                  },
+                  "capacity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "description": "Oturumun kişi kontenjanı (1–1000)"
+                  },
+                  "gradeLevels": {
+                    "description": "Başvurulabilir sınıf düzeyleri (öğrencinin başvurudaki sınıfı, 1–12)",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    }
+                  },
+                  "applicationDeadline": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "description": "Son başvuru günü (dahil); oturum gününden sonra olamaz"
+                  }
+                },
+                "required": [
+                  "date",
+                  "startTime",
+                  "endTime",
+                  "location",
+                  "capacity",
+                  "gradeLevels",
+                  "applicationDeadline"
+                ],
+                "additionalProperties": false,
+                "description": "Yeni oturum; takvimde taslak etkinlik olarak açılır"
+              }
+            }
+          },
+          "description": "Yeni oturum; takvimde taslak etkinlik olarak açılır"
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "examId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ScholarshipExam"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/scholarship-exams/{examId}/sessions/{sessionId}": {
+      "patch": {
+        "operationId": "updateScholarshipExamSession",
+        "summary": "Oturum kontenjanını, sınıf düzeylerini ve son gününü değiştir",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Gün, saat ve yer takvim etkinliğinden düzenlenir. Kontenjan başvuru sayısının altına inemez (422 `scholarship_session_capacity_below_applications`), başvurusu olan sınıf düzeyi çıkarılamaz (422 `scholarship_session_grade_has_applications`), son başvuru günü oturum gününden sonra olamaz (422 `scholarship_session_deadline_after_date`). `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Yanıt sınavdır. Yalnız `yonetici` (ön büro 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "capacity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "description": "Oturumun kişi kontenjanı (1–1000)"
+                  },
+                  "gradeLevels": {
+                    "description": "Başvurulabilir sınıf düzeyleri (öğrencinin başvurudaki sınıfı, 1–12)",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 12
+                    }
+                  },
+                  "applicationDeadline": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "description": "Son başvuru günü (dahil); oturum gününden sonra olamaz"
+                  }
+                },
+                "required": [
+                  "capacity",
+                  "gradeLevels",
+                  "applicationDeadline"
+                ],
+                "additionalProperties": false,
+                "description": "Kontenjan, sınıf düzeyleri ve son başvuru günü; gün, saat ve yer takvim etkinliğinden düzenlenir"
+              }
+            }
+          },
+          "description": "Kontenjan, sınıf düzeyleri ve son başvuru günü; gün, saat ve yer takvim etkinliğinden düzenlenir"
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "examId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "sessionId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ScholarshipExam"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/scholarship-exams/{examId}/applications": {
+      "get": {
+        "operationId": "listScholarshipExamApplications",
+        "summary": "Sınav başvuruları",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Sınavın başvuruları, başvuru numarası sırasıyla; her satırda seçilen oturum ve (girilmişse) bağlı sınav sonucu. Mevcut adayın adı ve iletişimi aday kartından okunur (kopyalanmaz). `q` öğrenci ya da veli adında, telefonda ve başvuru numarasında arar; `status`, `sessionId` ve `withoutResult` süzer. Olmayan ya da başka kurumun sınavı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "description": "Sayfa numarası"
+          },
+          {
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "description": "Sayfa boyutu (≤ 100)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Öğrenci ya da veli adı, telefon ya da başvuru numarası"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "cancelled"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "query",
+            "name": "sessionId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "withoutResult",
+            "required": false,
+            "description": "`true`: yalnız sonucu girilmemiş başvurular (sonuç girişi seçicisi)"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "examId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ScholarshipExamApplication"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createScholarshipExamApplication",
+        "summary": "Bursluluk sınavı başvurusu al",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Mevcut aday (`kind: 'prospect'`, `prospectId`) ya da yeni başvurucu (`kind: 'applicant'`: öğrenci adı, veli adı ve telefonu, isteğe bağlı e-posta, gösterilen aydınlatma sürümü, kanal bazında ticari ileti izni; izin varsayılan kapalı, DOM-KAY-003/-004), sınıf düzeyi ve oturum. Oturum aynı sınavın olmalı (değilse 404), yayımlanmış (422 `scholarship_session_not_published`, iptalde `scholarship_session_cancelled`), son başvuru günü geçmemiş (422 `scholarship_session_deadline_passed`), sınıf düzeyi oturumda (422 `scholarship_session_grade_not_allowed`) ve boş yer olmalı (422 `scholarship_session_full`, bekleme listesi yok). Aynı öğrenci (aday ya da veli telefonu + öğrenci adı) sınava iptal edilmemiş ikinci başvuru açamaz: 409 `scholarship_application_duplicate` (K-565). Başvuru numarası kurumda sıralı verilir. Ad, telefon ve e-posta loglanmaz. `Idempotency-Key` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "prospect"
+                        ]
+                      },
+                      "prospectId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200,
+                        "description": "Mevcut aday kaydı; ad ve iletişim aday kartından okunur"
+                      },
+                      "gradeLevel": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "Öğrencinin başvurudaki sınıf düzeyi (1–12)"
+                      },
+                      "sessionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Seçilen oturum (aynı sınavın)"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "prospectId",
+                      "gradeLevel",
+                      "sessionId"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "applicant"
+                        ]
+                      },
+                      "studentName": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80,
+                        "description": "Öğrencinin adı soyadı (2–80)"
+                      },
+                      "gradeLevel": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12,
+                        "description": "Öğrencinin başvurudaki sınıf düzeyi (1–12)"
+                      },
+                      "guardianName": {
+                        "type": "string",
+                        "minLength": 2,
+                        "maxLength": 80,
+                        "description": "Velinin adı soyadı (2–80)"
+                      },
+                      "guardianPhone": {
+                        "type": "string",
+                        "pattern": "^0\\d{10}$",
+                        "description": "Veli telefonu (05XXXXXXXXX)"
+                      },
+                      "guardianEmail": {
+                        "description": "İsteğe bağlı veli e-postası; boş metin \"yok\"",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              ""
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "format": "email",
+                            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                          }
+                        ]
+                      },
+                      "privacyNoticeVersion": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "description": "Veliye gösterilen aydınlatma metninin sürümü (DOM-KAY-003)"
+                      },
+                      "marketingConsent": {
+                        "description": "Kanal bazında ticari ileti izni; verilmeyen kanal kapalı (DOM-KAY-004)",
+                        "type": "object",
+                        "properties": {
+                          "sms": {
+                            "type": "boolean"
+                          },
+                          "email": {
+                            "type": "boolean"
+                          },
+                          "call": {
+                            "type": "boolean"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "sessionId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                        "description": "Seçilen oturum (aynı sınavın)"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "studentName",
+                      "gradeLevel",
+                      "guardianName",
+                      "guardianPhone",
+                      "privacyNoticeVersion",
+                      "sessionId"
+                    ],
+                    "additionalProperties": false
+                  }
+                ],
+                "description": "Mevcut aday (`prospect`) ya da yeni başvurucu (`applicant`) için başvuru"
+              }
+            }
+          },
+          "description": "Mevcut aday (`prospect`) ya da yeni başvurucu (`applicant`) için başvuru"
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "examId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ScholarshipExamApplication"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/scholarship-exams/{examId}/applications/{applicationId}/session": {
+      "post": {
+        "operationId": "moveScholarshipExamApplication",
+        "summary": "Başvurunun oturumunu değiştir",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Aynı sınavın başka ve başvuruya açık oturumuna (başvuru kuralları aynen; aynı oturum 422 `scholarship_application_same_session`); eski oturumda yer boşalır. İptal edilmiş başvuru 422 `scholarship_application_cancelled`, sonucu girilmiş başvuru 422 `scholarship_application_has_result`. `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sessionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "Seçilen oturum (aynı sınavın)"
+                  }
+                },
+                "required": [
+                  "sessionId"
+                ],
+                "additionalProperties": false,
+                "description": "Başvurunun yeni oturumu"
+              }
+            }
+          },
+          "description": "Başvurunun yeni oturumu"
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "examId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ScholarshipExamApplication"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/prospects/scholarship-exams/{examId}/applications/{applicationId}/cancel": {
+      "post": {
+        "operationId": "cancelScholarshipExamApplication",
+        "summary": "Başvuruyu iptal et",
+        "tags": [
+          "prospects"
+        ],
+        "description": "Oturumdaki yer boşalır; başvuru numarası yeniden kullanılmaz. İptal edilmiş başvuru 422 `scholarship_application_cancelled`, sonucu girilmiş başvuru 422 `scholarship_application_has_result`. `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "examId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "applicationId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ScholarshipExamApplication"
                     }
                   },
                   "required": [

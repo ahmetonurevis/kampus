@@ -1,5 +1,5 @@
 {
-  "id": "a625217f-6bf9-43b6-92e9-7b18d1614b47",
+  "id": "c8f6205e-6631-4f8e-aa19-0e3868513899",
   "prevId": "1625aba9-2b9d-4f1a-8192-aa66e7c59d64",
   "version": "7",
   "dialect": "postgresql",
@@ -40661,7 +40661,7 @@
         },
         "application_id": {
           "name": "application_id",
-          "type": "text",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -40720,6 +40720,28 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "scholarship_exam_results_application_key": {
+          "name": "scholarship_exam_results_application_key",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "application_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"scholarship_exam_results\".\"application_id\" is not null and \"scholarship_exam_results\".\"archived_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -40734,6 +40756,21 @@
             "id"
           ],
           "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "scholarship_exam_results_application_fkey": {
+          "name": "scholarship_exam_results_application_fkey",
+          "tableFrom": "scholarship_exam_results",
+          "tableTo": "scholarship_exam_applications",
+          "columnsFrom": [
+            "institution_id",
+            "application_id"
+          ],
+          "columnsTo": [
+            "institution_id",
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
@@ -63286,8 +63323,8 @@
       },
       "isRLSEnabled": false
     },
-    "public.prospect_reminder_sequences": {
-      "name": "prospect_reminder_sequences",
+    "public.scholarship_exam_applications": {
+      "name": "scholarship_exam_applications",
       "schema": "",
       "columns": {
         "institution_id": {
@@ -63302,42 +63339,111 @@
           "primaryKey": false,
           "notNull": true
         },
-        "name": {
-          "name": "name",
-          "type": "text",
+        "exam_id": {
+          "name": "exam_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "trigger_kind": {
-          "name": "trigger_kind",
-          "type": "text",
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "trigger_stage": {
-          "name": "trigger_stage",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "trigger_days_before": {
-          "name": "trigger_days_before",
+        "application_no": {
+          "name": "application_no",
           "type": "integer",
           "primaryKey": false,
+          "notNull": true
+        },
+        "prospect_id": {
+          "name": "prospect_id",
+          "type": "text",
+          "primaryKey": false,
           "notNull": false
         },
-        "steps": {
-          "name": "steps",
-          "type": "jsonb",
+        "applicant_key": {
+          "name": "applicant_key",
+          "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "is_active": {
-          "name": "is_active",
+        "grade_level": {
+          "name": "grade_level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_name": {
+          "name": "student_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "guardian_name": {
+          "name": "guardian_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "guardian_phone": {
+          "name": "guardian_phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "guardian_email": {
+          "name": "guardian_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "privacy_notice_version": {
+          "name": "privacy_notice_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "privacy_notice_shown_at": {
+          "name": "privacy_notice_shown_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "marketing_sms": {
+          "name": "marketing_sms",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
-          "default": true
+          "default": false
+        },
+        "marketing_email": {
+          "name": "marketing_email",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "marketing_call": {
+          "name": "marketing_call",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "cancelled_at": {
+          "name": "cancelled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_by_user_id": {
           "name": "created_by_user_id",
@@ -63373,11 +63479,109 @@
           "default": 1
         }
       },
-      "indexes": {},
+      "indexes": {
+        "scholarship_exam_applications_no_key": {
+          "name": "scholarship_exam_applications_no_key",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "application_no",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "scholarship_exam_applications_applicant_key": {
+          "name": "scholarship_exam_applications_applicant_key",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "exam_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "applicant_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"scholarship_exam_applications\".\"status\" = 'active' and \"scholarship_exam_applications\".\"archived_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "scholarship_exam_applications_exam_idx": {
+          "name": "scholarship_exam_applications_exam_idx",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "exam_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "application_no",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "scholarship_exam_applications_session_idx": {
+          "name": "scholarship_exam_applications_session_idx",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "prospect_reminder_sequences_institution_id_institutions_id_fk": {
-          "name": "prospect_reminder_sequences_institution_id_institutions_id_fk",
-          "tableFrom": "prospect_reminder_sequences",
+        "scholarship_exam_applications_institution_id_institutions_id_fk": {
+          "name": "scholarship_exam_applications_institution_id_institutions_id_fk",
+          "tableFrom": "scholarship_exam_applications",
           "tableTo": "institutions",
           "columnsFrom": [
             "institution_id"
@@ -63387,11 +63591,41 @@
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
+        },
+        "scholarship_exam_applications_exam_fkey": {
+          "name": "scholarship_exam_applications_exam_fkey",
+          "tableFrom": "scholarship_exam_applications",
+          "tableTo": "scholarship_exams",
+          "columnsFrom": [
+            "institution_id",
+            "exam_id"
+          ],
+          "columnsTo": [
+            "institution_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scholarship_exam_applications_session_fkey": {
+          "name": "scholarship_exam_applications_session_fkey",
+          "tableFrom": "scholarship_exam_applications",
+          "tableTo": "scholarship_exam_sessions",
+          "columnsFrom": [
+            "institution_id",
+            "session_id"
+          ],
+          "columnsTo": [
+            "institution_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
-        "prospect_reminder_sequences_pkey": {
-          "name": "prospect_reminder_sequences_pkey",
+        "scholarship_exam_applications_pkey": {
+          "name": "scholarship_exam_applications_pkey",
           "columns": [
             "institution_id",
             "id"
@@ -63401,31 +63635,35 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "prospect_reminder_sequences_name_check": {
-          "name": "prospect_reminder_sequences_name_check",
-          "value": "char_length(\"prospect_reminder_sequences\".\"name\") between 2 and 80"
+        "scholarship_exam_applications_status_check": {
+          "name": "scholarship_exam_applications_status_check",
+          "value": "\"scholarship_exam_applications\".\"status\" in ('active', 'cancelled')"
         },
-        "prospect_reminder_sequences_trigger_kind_check": {
-          "name": "prospect_reminder_sequences_trigger_kind_check",
-          "value": "\"prospect_reminder_sequences\".\"trigger_kind\" in ('stage_entered', 'meeting_held', 'offer_deadline')"
+        "scholarship_exam_applications_grade_check": {
+          "name": "scholarship_exam_applications_grade_check",
+          "value": "\"scholarship_exam_applications\".\"grade_level\" between 1 and 12"
         },
-        "prospect_reminder_sequences_trigger_stage_check": {
-          "name": "prospect_reminder_sequences_trigger_stage_check",
-          "value": "(\"prospect_reminder_sequences\".\"trigger_kind\" = 'stage_entered') = (\"prospect_reminder_sequences\".\"trigger_stage\" is not null) and (\"prospect_reminder_sequences\".\"trigger_stage\" is null or \"prospect_reminder_sequences\".\"trigger_stage\" in ('Yeni aday', 'İletişime geçildi', 'Görüşme planlandı', 'Teklif verildi'))"
+        "scholarship_exam_applications_no_check": {
+          "name": "scholarship_exam_applications_no_check",
+          "value": "\"scholarship_exam_applications\".\"application_no\" >= 1"
         },
-        "prospect_reminder_sequences_trigger_days_check": {
-          "name": "prospect_reminder_sequences_trigger_days_check",
-          "value": "(\"prospect_reminder_sequences\".\"trigger_kind\" = 'offer_deadline') = (\"prospect_reminder_sequences\".\"trigger_days_before\" is not null) and (\"prospect_reminder_sequences\".\"trigger_days_before\" is null or \"prospect_reminder_sequences\".\"trigger_days_before\" between 1 and 30)"
+        "scholarship_exam_applications_person_check": {
+          "name": "scholarship_exam_applications_person_check",
+          "value": "case when \"scholarship_exam_applications\".\"prospect_id\" is null\n        then \"scholarship_exam_applications\".\"student_name\" is not null and \"scholarship_exam_applications\".\"guardian_name\" is not null\n          and \"scholarship_exam_applications\".\"guardian_phone\" is not null and \"scholarship_exam_applications\".\"privacy_notice_version\" is not null\n        else \"scholarship_exam_applications\".\"student_name\" is null and \"scholarship_exam_applications\".\"guardian_name\" is null\n          and \"scholarship_exam_applications\".\"guardian_phone\" is null and \"scholarship_exam_applications\".\"guardian_email\" is null\n          and \"scholarship_exam_applications\".\"privacy_notice_version\" is null\n          and not (\"scholarship_exam_applications\".\"marketing_sms\" or \"scholarship_exam_applications\".\"marketing_email\" or \"scholarship_exam_applications\".\"marketing_call\")\n        end"
         },
-        "prospect_reminder_sequences_steps_check": {
-          "name": "prospect_reminder_sequences_steps_check",
-          "value": "jsonb_typeof(\"prospect_reminder_sequences\".\"steps\") = 'array' and jsonb_array_length(\"prospect_reminder_sequences\".\"steps\") between 1 and 5"
+        "scholarship_exam_applications_notice_check": {
+          "name": "scholarship_exam_applications_notice_check",
+          "value": "(\"scholarship_exam_applications\".\"privacy_notice_version\" is null) = (\"scholarship_exam_applications\".\"privacy_notice_shown_at\" is null)"
+        },
+        "scholarship_exam_applications_cancelled_check": {
+          "name": "scholarship_exam_applications_cancelled_check",
+          "value": "(\"scholarship_exam_applications\".\"status\" = 'cancelled') = (\"scholarship_exam_applications\".\"cancelled_at\" is not null)"
         }
       },
       "isRLSEnabled": false
     },
-    "public.prospect_reminders": {
-      "name": "prospect_reminders",
+    "public.scholarship_exam_sessions": {
+      "name": "scholarship_exam_sessions",
       "schema": "",
       "columns": {
         "institution_id": {
@@ -63440,101 +63678,41 @@
           "primaryKey": false,
           "notNull": true
         },
-        "sequence_id": {
-          "name": "sequence_id",
+        "exam_id": {
+          "name": "exam_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "prospect_id": {
-          "name": "prospect_id",
-          "type": "text",
+        "calendar_event_id": {
+          "name": "calendar_event_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
-        "trigger_kind": {
-          "name": "trigger_kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "trigger_key": {
-          "name": "trigger_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "step_index": {
-          "name": "step_index",
+        "capacity": {
+          "name": "capacity",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "channel": {
-          "name": "channel",
-          "type": "text",
+        "grade_levels": {
+          "name": "grade_levels",
+          "type": "integer[]",
           "primaryKey": false,
           "notNull": true
         },
-        "category": {
-          "name": "category",
-          "type": "text",
+        "application_deadline": {
+          "name": "application_deadline",
+          "type": "date",
           "primaryKey": false,
           "notNull": true
         },
-        "template": {
-          "name": "template",
+        "created_by_user_id": {
+          "name": "created_by_user_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "reference_at": {
-          "name": "reference_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "scheduled_at": {
-          "name": "scheduled_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "skip_reason": {
-          "name": "skip_reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cancel_reason": {
-          "name": "cancel_reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "sent_at": {
-          "name": "sent_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cancelled_at": {
-          "name": "cancelled_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "cancelled_by_user_id": {
-          "name": "cancelled_by_user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
         },
         "created_at": {
           "name": "created_at",
@@ -63565,8 +63743,8 @@
         }
       },
       "indexes": {
-        "prospect_reminders_occurrence_key": {
-          "name": "prospect_reminders_occurrence_key",
+        "scholarship_exam_sessions_calendar_event_key": {
+          "name": "scholarship_exam_sessions_calendar_event_key",
           "columns": [
             {
               "expression": "institution_id",
@@ -63575,25 +63753,7 @@
               "nulls": "last"
             },
             {
-              "expression": "sequence_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "prospect_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "trigger_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "step_index",
+              "expression": "calendar_event_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -63604,8 +63764,8 @@
           "method": "btree",
           "with": {}
         },
-        "prospect_reminders_prospect_idx": {
-          "name": "prospect_reminders_prospect_idx",
+        "scholarship_exam_sessions_exam_idx": {
+          "name": "scholarship_exam_sessions_exam_idx",
           "columns": [
             {
               "expression": "institution_id",
@@ -63614,44 +63774,22 @@
               "nulls": "last"
             },
             {
-              "expression": "prospect_id",
+              "expression": "exam_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "prospect_reminders_due_idx": {
-          "name": "prospect_reminders_due_idx",
-          "columns": [
-            {
-              "expression": "institution_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "scheduled_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"prospect_reminders\".\"status\" = 'scheduled'",
           "concurrently": false,
           "method": "btree",
           "with": {}
         }
       },
       "foreignKeys": {
-        "prospect_reminders_institution_id_institutions_id_fk": {
-          "name": "prospect_reminders_institution_id_institutions_id_fk",
-          "tableFrom": "prospect_reminders",
+        "scholarship_exam_sessions_institution_id_institutions_id_fk": {
+          "name": "scholarship_exam_sessions_institution_id_institutions_id_fk",
+          "tableFrom": "scholarship_exam_sessions",
           "tableTo": "institutions",
           "columnsFrom": [
             "institution_id"
@@ -63662,25 +63800,40 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "prospect_reminders_sequence_fkey": {
-          "name": "prospect_reminders_sequence_fkey",
-          "tableFrom": "prospect_reminders",
-          "tableTo": "prospect_reminder_sequences",
+        "scholarship_exam_sessions_exam_fkey": {
+          "name": "scholarship_exam_sessions_exam_fkey",
+          "tableFrom": "scholarship_exam_sessions",
+          "tableTo": "scholarship_exams",
           "columnsFrom": [
             "institution_id",
-            "sequence_id"
+            "exam_id"
           ],
           "columnsTo": [
             "institution_id",
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "scholarship_exam_sessions_calendar_event_fkey": {
+          "name": "scholarship_exam_sessions_calendar_event_fkey",
+          "tableFrom": "scholarship_exam_sessions",
+          "tableTo": "school_calendar_events",
+          "columnsFrom": [
+            "institution_id",
+            "calendar_event_id"
+          ],
+          "columnsTo": [
+            "institution_id",
+            "id"
+          ],
+          "onDelete": "restrict",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
-        "prospect_reminders_pkey": {
-          "name": "prospect_reminders_pkey",
+        "scholarship_exam_sessions_pkey": {
+          "name": "scholarship_exam_sessions_pkey",
           "columns": [
             "institution_id",
             "id"
@@ -63690,39 +63843,129 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "prospect_reminders_trigger_kind_check": {
-          "name": "prospect_reminders_trigger_kind_check",
-          "value": "\"prospect_reminders\".\"trigger_kind\" in ('stage_entered', 'meeting_held', 'offer_deadline')"
+        "scholarship_exam_sessions_capacity_check": {
+          "name": "scholarship_exam_sessions_capacity_check",
+          "value": "\"scholarship_exam_sessions\".\"capacity\" between 1 and 1000"
         },
-        "prospect_reminders_step_index_check": {
-          "name": "prospect_reminders_step_index_check",
-          "value": "\"prospect_reminders\".\"step_index\" between 0 and 4"
-        },
-        "prospect_reminders_channel_check": {
-          "name": "prospect_reminders_channel_check",
-          "value": "\"prospect_reminders\".\"channel\" in ('sms', 'email')"
-        },
-        "prospect_reminders_category_check": {
-          "name": "prospect_reminders_category_check",
-          "value": "\"prospect_reminders\".\"category\" in ('service', 'commercial')"
-        },
-        "prospect_reminders_status_check": {
-          "name": "prospect_reminders_status_check",
-          "value": "\"prospect_reminders\".\"status\" in ('scheduled', 'sent', 'skipped', 'cancelled')"
-        },
-        "prospect_reminders_skip_check": {
-          "name": "prospect_reminders_skip_check",
-          "value": "(\"prospect_reminders\".\"status\" = 'skipped') = (\"prospect_reminders\".\"skip_reason\" is not null) and (\"prospect_reminders\".\"skip_reason\" is null or \"prospect_reminders\".\"skip_reason\" in ('no_marketing_consent', 'contact_missing', 'after_deadline'))"
-        },
-        "prospect_reminders_cancel_check": {
-          "name": "prospect_reminders_cancel_check",
-          "value": "(\"prospect_reminders\".\"status\" = 'cancelled') = (\"prospect_reminders\".\"cancel_reason\" is not null and \"prospect_reminders\".\"cancelled_at\" is not null) and (\"prospect_reminders\".\"cancel_reason\" is null or \"prospect_reminders\".\"cancel_reason\" in ('stage_changed', 'meeting_changed', 'offer_closed', 'prospect_closed', 'sequence_inactive', 'sequence_changed', 'manual'))"
-        },
-        "prospect_reminders_sent_check": {
-          "name": "prospect_reminders_sent_check",
-          "value": "(\"prospect_reminders\".\"status\" = 'sent') = (\"prospect_reminders\".\"sent_at\" is not null)"
+        "scholarship_exam_sessions_grades_check": {
+          "name": "scholarship_exam_sessions_grades_check",
+          "value": "cardinality(\"scholarship_exam_sessions\".\"grade_levels\") between 1 and 12\n        and 1 <= all(\"scholarship_exam_sessions\".\"grade_levels\")\n        and 12 >= all(\"scholarship_exam_sessions\".\"grade_levels\")"
         }
       },
+      "isRLSEnabled": false
+    },
+    "public.scholarship_exams": {
+      "name": "scholarship_exams",
+      "schema": "",
+      "columns": {
+        "institution_id": {
+          "name": "institution_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "academic_year": {
+          "name": "academic_year",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_by_user_id": {
+          "name": "created_by_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "scholarship_exams_year_idx": {
+          "name": "scholarship_exams_year_idx",
+          "columns": [
+            {
+              "expression": "institution_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "scholarship_exams_institution_id_institutions_id_fk": {
+          "name": "scholarship_exams_institution_id_institutions_id_fk",
+          "tableFrom": "scholarship_exams",
+          "tableTo": "institutions",
+          "columnsFrom": [
+            "institution_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "scholarship_exams_pkey": {
+          "name": "scholarship_exams_pkey",
+          "columns": [
+            "institution_id",
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.records": {

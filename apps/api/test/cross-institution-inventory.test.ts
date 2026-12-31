@@ -5208,6 +5208,92 @@ const FINANCE: Readonly<Record<string, Proof>> = {
       ),
     ]),
   ),
+  // Onur: bursluluk sınavı, oturumu ve başvurusu (ON-136; DOM-KAY-047).
+  ...Object.fromEntries(
+    (
+      [
+        [
+          'liste',
+          'GET /api/v1/prospects/scholarship-exams',
+          'const list = await get(BASE, a.admin)',
+        ],
+        ['gövde', 'POST /api/v1/prospects/scholarship-exams', '{ ...EXAM, institutionId: b.id }'],
+        ['kayıt', 'GET /api/v1/prospects/scholarship-exams/:examId', 'get(bUrl, a.admin)'],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/scholarship-exams/:examId/sessions',
+          "call('POST', `${bUrl}/sessions`, a.admin, SESSION, key())",
+        ],
+        [
+          'kayıt',
+          'PATCH /api/v1/prospects/scholarship-exams/:examId/sessions/:sessionId',
+          '`${bUrl}/sessions/${String(bSession?.id)}`',
+        ],
+        [
+          'kayıt',
+          'GET /api/v1/prospects/scholarship-exams/:examId/applications',
+          'get(`${bUrl}/applications`, a.admin)',
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/scholarship-exams/:examId/applications',
+          'apply(a, bExam.id, { ...APPLICANT, sessionId: bSession?.id })',
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/scholarship-exams/:examId/applications/:applicationId/session',
+          "appUrl(bExam.id, bApp.id, 'session')",
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/scholarship-exams/:examId/applications/:applicationId/cancel',
+          "appUrl(bExam.id, bApp.id, 'cancel')",
+        ],
+      ] as const
+    ).map(([kind, key, marker]) => [
+      key,
+      proof(kind)(
+        'prospect-scholarship-exams.test.ts',
+        'DOM-KAY-047: başka kurumun sınavı, oturumu ve başvurusu 404; listede B yok, B değişmez',
+        marker,
+      ),
+    ]),
+  ),
+  // Onur: aday hatırlatma dizisi, aday zaman çizelgesi ve adım iptali (ON-138; DOM-KAY-048).
+  ...Object.fromEntries(
+    (
+      [
+        ['liste', 'GET /api/v1/prospects/reminder-sequences', "call('GET', BASE, a.admin)"],
+        [
+          'gövde',
+          'POST /api/v1/prospects/reminder-sequences',
+          '{ ...CONTACTED, institutionId: b.id }',
+        ],
+        [
+          'kayıt',
+          'PATCH /api/v1/prospects/reminder-sequences/:sequenceId',
+          '`${BASE}/${String(bSeq.id)}`',
+        ],
+        [
+          'kayıt',
+          'GET /api/v1/prospects/:prospectId/reminders',
+          '`/api/v1/prospects/${bProspect.id}/reminders`',
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/:prospectId/reminders/:reminderId/cancel',
+          '`/api/v1/prospects/${bProspect.id}/reminders/${bReminder.id}/cancel`',
+        ],
+      ] as const
+    ).map(([kind, key, marker]) => [
+      key,
+      proof(kind)(
+        'prospect-reminders.test.ts',
+        'DOM-KAY-048: başka kurumun dizisi, adayı ve adımı 404',
+        marker,
+      ),
+    ]),
+  ),
 }
 
 /**

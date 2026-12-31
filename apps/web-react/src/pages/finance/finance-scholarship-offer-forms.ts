@@ -19,7 +19,8 @@ import { parseRankInput, parseScoreInput, programValueLabel } from './scholarshi
 const required = (message: string) => z.string().trim().min(1, message)
 const day = required('Günü seçin.')
 
-export const SUBJECT_KINDS = ['prospect', 'student', 'external'] as const
+// `application`: bursluluk sınavı başvurusu (DOM-KAY-047, K-567); sonuç başvuruya bağlanır.
+export const SUBJECT_KINDS = ['prospect', 'student', 'external', 'application'] as const
 export type SubjectKind = (typeof SUBJECT_KINDS)[number]
 
 export const resultFormSchema = z
@@ -28,6 +29,8 @@ export const resultFormSchema = z
     examName: z.string().trim().min(2, 'Sınav adını yazın.').max(120),
     examDate: day,
     subjectKind: z.enum(SUBJECT_KINDS),
+    /** Yalnız başvuru seçicisinin süzgeci; gövdeye gitmez. */
+    scholarshipExamId: z.string(),
     subjectId: z.string(),
     candidateName: z.string(),
     score: z.string(),
@@ -54,6 +57,7 @@ export const resultDefaults = (academicYear: number): ResultFormValues => ({
   examName: '',
   examDate: '',
   subjectKind: 'prospect',
+  scholarshipExamId: '',
   subjectId: '',
   candidateName: '',
   score: '',
@@ -70,7 +74,9 @@ export function resultBody(values: ResultFormValues): RecordScholarshipResultInp
     ...(rank === null ? {} : { rank }),
     ...(values.subjectKind === 'external'
       ? { candidateName: values.candidateName.trim() }
-      : { subject: { kind: values.subjectKind, id: values.subjectId } }),
+      : values.subjectKind === 'application'
+        ? { applicationId: values.subjectId }
+        : { subject: { kind: values.subjectKind, id: values.subjectId } }),
   }
 }
 

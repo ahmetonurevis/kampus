@@ -3131,7 +3131,7 @@ export interface paths {
         put?: never;
         /**
          * Bursluluk sınavı sonucunu gir
-         * @description Sınav adı, günü, eğitim yılı, puan ve isteğe bağlı sıra. Kurumdaki aday ya da öğrenci (`subject`) seçilirse ad kayıttan alınır (başka kurumun kaydı 404); seçilmezse `candidateName` yazılır. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         * @description Sınav adı, günü, eğitim yılı, puan ve isteğe bağlı sıra. Kurumdaki aday ya da öğrenci (`subject`) seçilirse ad kayıttan alınır (başka kurumun kaydı 404); seçilmezse `candidateName` yazılır. Bursluluk sınavı başvurusu (`applicationId`, ON-136) seçilirse ad ve mevcut aday bağı başvurudan gelir (K-567): başka kurumun başvurusu 404, iptal edilmiş 422 `scholarship_result_application_cancelled`, sınavı başka eğitim yılında 422 `scholarship_result_application_year`, sonucu zaten girilmiş 409 `scholarship_result_application_exists`. Üç seçenekten tam biri verilir. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
          */
         post: operations["recordScholarshipExamResult"];
         delete?: never;
@@ -3151,7 +3151,7 @@ export interface paths {
         put?: never;
         /**
          * Bursluluk sınavı sonuçlarını CSV'den al
-         * @description Başlıklı CSV (`ad soyad;puan;sıra`; sıra isteğe bağlı, puan virgüllü olabilir), en çok 2.000 satır. Tek hatalı satırda hiçbir sonuç yazılmaz: 422 `scholarship_result_csv_invalid` (ileti satır numarasını verir). Aktarılan sonuçlar kurum kaydına bağlanmaz. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         * @description Başlıklı CSV (`ad soyad;puan;sıra`; sıra isteğe bağlı, puan virgüllü olabilir), en çok 2.000 satır. Tek hatalı satırda hiçbir sonuç yazılmaz: 422 `scholarship_result_csv_invalid` (ileti satır numarasını verir). İsteğe bağlı `başvuru no` sütunu satırı bursluluk başvurusuna bağlar (K-567): ad ve mevcut aday bağı başvurudan gelir, ad hücresi boş bırakılabilir, yazılırsa başvurudaki adla aynı olmalıdır; bulunamayan, iptal edilmiş, başka yılın, sonucu zaten girilmiş ya da dosyada yinelenen numara satır hatasıdır. Numarasız satır kurum kaydına bağlanmaz. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
          */
         post: operations["importScholarshipExamResults"];
         delete?: never;
@@ -4526,6 +4526,154 @@ export interface paths {
         get: operations["listProspectOpenDays"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/scholarship-exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bursluluk sınavlarını listele
+         * @description Sınavlar yeni eğitim yılı önce; her sınav oturumlarıyla (gün, saat, yer/salon ve durum bağlı takvim etkinliğinden; kontenjan, boş yer, sınıf düzeyleri, son başvuru günü, ocak–mart penceresi dışı uyarısı) ve etkin başvuru sayısıyla döner. `q` sınav adında arar, `academicYear` süzer. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["listScholarshipExams"];
+        put?: never;
+        /**
+         * Bursluluk sınavı ekle
+         * @description Sınav adı (2–120) ve bursun geçerli olacağı eğitim yılı. Oturumlar ayrıca eklenir. `Idempotency-Key` zorunlu. Yalnız `yonetici` (ön büro 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["createScholarshipExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/scholarship-exams/{examId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bursluluk sınavı ayrıntısı
+         * @description Sınav ve oturumları. Olmayan ya da başka kurumun sınavı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["getScholarshipExam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/scholarship-exams/{examId}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sınav oturumu ekle
+         * @description Gün, başlangıç ve bitiş saati (SS:DD, bitiş başlangıçtan sonra), yer/salon, kontenjan (1–1000), başvurulabilir sınıf düzeyleri (1–12) ve son başvuru günü (oturum gününden sonra olamaz). Okul takvimine mevcut `other` türünde, tüm kurum hedefli, sınav adıyla **taslak** etkinlik açılır (K-566); başvuru almak için etkinlik takvimden yayımlanır. Ocak–mart dışındaki gün engellenmez, yanıtta `outsideExamWindow` uyarısı döner (DOM-FIN-025). `Idempotency-Key` zorunlu. Yanıt sınavın kendisidir. Yalnız `yonetici` (ön büro 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["createScholarshipExamSession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/scholarship-exams/{examId}/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Oturum kontenjanını, sınıf düzeylerini ve son gününü değiştir
+         * @description Gün, saat ve yer takvim etkinliğinden düzenlenir. Kontenjan başvuru sayısının altına inemez (422 `scholarship_session_capacity_below_applications`), başvurusu olan sınıf düzeyi çıkarılamaz (422 `scholarship_session_grade_has_applications`), son başvuru günü oturum gününden sonra olamaz (422 `scholarship_session_deadline_after_date`). `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Yanıt sınavdır. Yalnız `yonetici` (ön büro 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        patch: operations["updateScholarshipExamSession"];
+        trace?: never;
+    };
+    "/api/v1/prospects/scholarship-exams/{examId}/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sınav başvuruları
+         * @description Sınavın başvuruları, başvuru numarası sırasıyla; her satırda seçilen oturum ve (girilmişse) bağlı sınav sonucu. Mevcut adayın adı ve iletişimi aday kartından okunur (kopyalanmaz). `q` öğrenci ya da veli adında, telefonda ve başvuru numarasında arar; `status`, `sessionId` ve `withoutResult` süzer. Olmayan ya da başka kurumun sınavı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        get: operations["listScholarshipExamApplications"];
+        put?: never;
+        /**
+         * Bursluluk sınavı başvurusu al
+         * @description Mevcut aday (`kind: 'prospect'`, `prospectId`) ya da yeni başvurucu (`kind: 'applicant'`: öğrenci adı, veli adı ve telefonu, isteğe bağlı e-posta, gösterilen aydınlatma sürümü, kanal bazında ticari ileti izni; izin varsayılan kapalı, DOM-KAY-003/-004), sınıf düzeyi ve oturum. Oturum aynı sınavın olmalı (değilse 404), yayımlanmış (422 `scholarship_session_not_published`, iptalde `scholarship_session_cancelled`), son başvuru günü geçmemiş (422 `scholarship_session_deadline_passed`), sınıf düzeyi oturumda (422 `scholarship_session_grade_not_allowed`) ve boş yer olmalı (422 `scholarship_session_full`, bekleme listesi yok). Aynı öğrenci (aday ya da veli telefonu + öğrenci adı) sınava iptal edilmemiş ikinci başvuru açamaz: 409 `scholarship_application_duplicate` (K-565). Başvuru numarası kurumda sıralı verilir. Ad, telefon ve e-posta loglanmaz. `Idempotency-Key` zorunlu. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["createScholarshipExamApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/scholarship-exams/{examId}/applications/{applicationId}/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Başvurunun oturumunu değiştir
+         * @description Aynı sınavın başka ve başvuruya açık oturumuna (başvuru kuralları aynen; aynı oturum 422 `scholarship_application_same_session`); eski oturumda yer boşalır. İptal edilmiş başvuru 422 `scholarship_application_cancelled`, sonucu girilmiş başvuru 422 `scholarship_application_has_result`. `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["moveScholarshipExamApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/prospects/scholarship-exams/{examId}/applications/{applicationId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Başvuruyu iptal et
+         * @description Oturumdaki yer boşalır; başvuru numarası yeniden kullanılmaz. İptal edilmiş başvuru 422 `scholarship_application_cancelled`, sonucu girilmiş başvuru 422 `scholarship_application_has_result`. `If-Match` (kaydın sürümü) zorunlu: tutmazsa 409 `version_conflict`. Olmayan ya da başka kurumun kaydı 404. Roller: `yonetici`, `onburo` (diğerleri 403); `crm` modülü kapalıysa 403 `module_disabled`.
+         */
+        post: operations["cancelScholarshipExamApplication"];
         delete?: never;
         options?: never;
         head?: never;
@@ -25881,6 +26029,94 @@ export interface components {
             /** @description Bu katılımdan aday açıldıysa an */
             convertedAt: string | null;
         };
+        ScholarshipExamSessionInput: {
+            id: string;
+            /** @description Bağlı okul takvimi etkinliği; yayım ve iptal oradadır */
+            calendarEventId: string;
+            /** @description Takvim etkinliğinin sürümü; takvim yayım ve iptal uçlarının `If-Match` değeri */
+            calendarVersion: number;
+            /** @description Oturum günü (`YYYY-MM-DD`, Europe/Istanbul) */
+            date: string;
+            /** @description Başlangıç saati (SS:DD, Europe/Istanbul) */
+            startTime: string | null;
+            endTime: string | null;
+            /** @description Yer ve salon */
+            location: string | null;
+            /**
+             * @description Takvim etkinliğinin durumu
+             * @enum {string}
+             */
+            status: "draft" | "published" | "cancelled";
+            cancelReason: string | null;
+            capacity: number;
+            /** @description Başvurulabilir sınıf düzeyleri */
+            gradeLevels: number[];
+            /** @description Son başvuru günü (dahil) */
+            applicationDeadline: string;
+            /** @description Etkin başvuru sayısı */
+            seated: number;
+            /** @description Boş yer */
+            remaining: number;
+            /** @description Oturum günü ocak–mart penceresinin dışında (DOM-FIN-025; yalnız uyarı) */
+            outsideExamWindow: boolean;
+            /** @description Oturum değişikliğinin `If-Match` değeri */
+            version: number;
+        };
+        ScholarshipExamInput: {
+            id: string;
+            name: string;
+            /** @description Burs eğitim yılının başladığı yıl */
+            academicYear: number;
+            /** @description Etkin başvuru sayısı */
+            applicationCount: number;
+            createdAt: string;
+            version: number;
+            /** @description Oturumlar, gün ve saat sırasıyla */
+            sessions: components["schemas"]["ScholarshipExamSessionInput"][];
+        };
+        ScholarshipExamApplicationInput: {
+            id: string;
+            /** @description Kurumda sıralı ve tekil başvuru numarası */
+            applicationNo: number;
+            examId: string;
+            sessionId: string;
+            /**
+             * @description Mevcut aday ya da yeni başvurucu
+             * @enum {string}
+             */
+            kind: "prospect" | "applicant";
+            prospectId: string | null;
+            /** @description Adayda aday kartındaki ad */
+            studentName: string | null;
+            gradeLevel: number;
+            guardianName: string | null;
+            guardianPhone: string | null;
+            guardianEmail: string | null;
+            /** @description Yeni başvurucunun ticari ileti izni; adayda aday kartındadır (`null`) */
+            marketingConsent: {
+                sms: boolean;
+                email: boolean;
+                call: boolean;
+            } | null;
+            privacyNoticeVersion: string | null;
+            /** @enum {string} */
+            status: "active" | "cancelled";
+            cancelledAt: string | null;
+            createdAt: string;
+            /** @description Bağlı sınav sonucu (ON-137); doluysa başvuru değişmez */
+            resultId: string | null;
+            /** @description Oturum değiştirme ve iptalin `If-Match` değeri */
+            version: number;
+            /** @description Seçilen oturum (sınav giriş belgesi) */
+            session: {
+                date: string;
+                startTime: string | null;
+                endTime: string | null;
+                location: string | null;
+                /** @enum {string} */
+                status: "draft" | "published" | "cancelled";
+            } | null;
+        };
         ProspectReminderSequenceInput: {
             id: string;
             name: string;
@@ -31099,6 +31335,94 @@ export interface components {
             registeredAt: string;
             /** @description Bu katılımdan aday açıldıysa an */
             convertedAt: string | null;
+        };
+        ScholarshipExamSession: {
+            id: string;
+            /** @description Bağlı okul takvimi etkinliği; yayım ve iptal oradadır */
+            calendarEventId: string;
+            /** @description Takvim etkinliğinin sürümü; takvim yayım ve iptal uçlarının `If-Match` değeri */
+            calendarVersion: number;
+            /** @description Oturum günü (`YYYY-MM-DD`, Europe/Istanbul) */
+            date: string;
+            /** @description Başlangıç saati (SS:DD, Europe/Istanbul) */
+            startTime: string | null;
+            endTime: string | null;
+            /** @description Yer ve salon */
+            location: string | null;
+            /**
+             * @description Takvim etkinliğinin durumu
+             * @enum {string}
+             */
+            status: "draft" | "published" | "cancelled";
+            cancelReason: string | null;
+            capacity: number;
+            /** @description Başvurulabilir sınıf düzeyleri */
+            gradeLevels: number[];
+            /** @description Son başvuru günü (dahil) */
+            applicationDeadline: string;
+            /** @description Etkin başvuru sayısı */
+            seated: number;
+            /** @description Boş yer */
+            remaining: number;
+            /** @description Oturum günü ocak–mart penceresinin dışında (DOM-FIN-025; yalnız uyarı) */
+            outsideExamWindow: boolean;
+            /** @description Oturum değişikliğinin `If-Match` değeri */
+            version: number;
+        };
+        ScholarshipExam: {
+            id: string;
+            name: string;
+            /** @description Burs eğitim yılının başladığı yıl */
+            academicYear: number;
+            /** @description Etkin başvuru sayısı */
+            applicationCount: number;
+            createdAt: string;
+            version: number;
+            /** @description Oturumlar, gün ve saat sırasıyla */
+            sessions: components["schemas"]["ScholarshipExamSession"][];
+        };
+        ScholarshipExamApplication: {
+            id: string;
+            /** @description Kurumda sıralı ve tekil başvuru numarası */
+            applicationNo: number;
+            examId: string;
+            sessionId: string;
+            /**
+             * @description Mevcut aday ya da yeni başvurucu
+             * @enum {string}
+             */
+            kind: "prospect" | "applicant";
+            prospectId: string | null;
+            /** @description Adayda aday kartındaki ad */
+            studentName: string | null;
+            gradeLevel: number;
+            guardianName: string | null;
+            guardianPhone: string | null;
+            guardianEmail: string | null;
+            /** @description Yeni başvurucunun ticari ileti izni; adayda aday kartındadır (`null`) */
+            marketingConsent: {
+                sms: boolean;
+                email: boolean;
+                call: boolean;
+            } | null;
+            privacyNoticeVersion: string | null;
+            /** @enum {string} */
+            status: "active" | "cancelled";
+            cancelledAt: string | null;
+            createdAt: string;
+            /** @description Bağlı sınav sonucu (ON-137); doluysa başvuru değişmez */
+            resultId: string | null;
+            /** @description Oturum değiştirme ve iptalin `If-Match` değeri */
+            version: number;
+            /** @description Seçilen oturum (sınav giriş belgesi) */
+            session: {
+                date: string;
+                startTime: string | null;
+                endTime: string | null;
+                location: string | null;
+                /** @enum {string} */
+                status: "draft" | "published" | "cancelled";
+            } | null;
         };
         ProspectReminderSequence: {
             id: string;
@@ -51814,7 +52138,7 @@ export interface operations {
                             subjectId: string | null;
                             /** @enum {string} */
                             source: "manual" | "csv";
-                            /** @description ON-136 başvurusu; bugün boş */
+                            /** @description Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş */
                             applicationId: string | null;
                             /** @description `If-Match` için sonuç sürümü */
                             version: number;
@@ -51960,6 +52284,8 @@ export interface operations {
                         id: string;
                     };
                     candidateName?: string;
+                    /** Format: uuid */
+                    applicationId?: string;
                 };
             };
         };
@@ -51983,7 +52309,7 @@ export interface operations {
                             subjectId: string | null;
                             /** @enum {string} */
                             source: "manual" | "csv";
-                            /** @description ON-136 başvurusu; bugün boş */
+                            /** @description Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş */
                             applicationId: string | null;
                             /** @description `If-Match` için sonuç sürümü */
                             version: number;
@@ -52360,7 +52686,7 @@ export interface operations {
                             subjectId: string | null;
                             /** @enum {string} */
                             source: "manual" | "csv";
-                            /** @description ON-136 başvurusu; bugün boş */
+                            /** @description Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş */
                             applicationId: string | null;
                             /** @description `If-Match` için sonuç sürümü */
                             version: number;
@@ -52516,7 +52842,7 @@ export interface operations {
                             subjectId: string | null;
                             /** @enum {string} */
                             source: "manual" | "csv";
-                            /** @description ON-136 başvurusu; bugün boş */
+                            /** @description Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş */
                             applicationId: string | null;
                             /** @description `If-Match` için sonuç sürümü */
                             version: number;
@@ -52682,7 +53008,7 @@ export interface operations {
                             subjectId: string | null;
                             /** @enum {string} */
                             source: "manual" | "csv";
-                            /** @description ON-136 başvurusu; bugün boş */
+                            /** @description Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş */
                             applicationId: string | null;
                             /** @description `If-Match` için sonuç sürümü */
                             version: number;
@@ -52838,7 +53164,7 @@ export interface operations {
                             subjectId: string | null;
                             /** @enum {string} */
                             source: "manual" | "csv";
-                            /** @description ON-136 başvurusu; bugün boş */
+                            /** @description Bursluluk sınavı başvurusu (ON-136, K-567); başvurusuz sonuçta boş */
                             applicationId: string | null;
                             /** @description `If-Match` için sonuç sürümü */
                             version: number;
@@ -62621,6 +62947,1010 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["ProspectOpenDay"][];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listScholarshipExams: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                /** @description Sınav adında arama, Türkçe harf duyarsız */
+                q?: string;
+                academicYear?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExam"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createScholarshipExam: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Yeni bursluluk sınavı; oturumlar ayrıca eklenir */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Sınav adı; oturumların takvim başlığıdır (2–120) */
+                    name: string;
+                    /** @description Bursun geçerli olacağı eğitim yılının başladığı yıl */
+                    academicYear: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExam"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    getScholarshipExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExam"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createScholarshipExamSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Yeni oturum; takvimde taslak etkinlik olarak açılır */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Oturum günü (YYYY-MM-DD, Europe/Istanbul) */
+                    date: string;
+                    /** @description Başlangıç saati (SS:DD, Europe/Istanbul) */
+                    startTime: string;
+                    /** @description Bitiş saati (SS:DD, Europe/Istanbul) */
+                    endTime: string;
+                    /** @description Yer ve salon (2–160) */
+                    location: string;
+                    /** @description Oturumun kişi kontenjanı (1–1000) */
+                    capacity: number;
+                    /** @description Başvurulabilir sınıf düzeyleri (öğrencinin başvurudaki sınıfı, 1–12) */
+                    gradeLevels: number[];
+                    /** @description Son başvuru günü (dahil); oturum gününden sonra olamaz */
+                    applicationDeadline: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExam"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateScholarshipExamSession: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                examId: string;
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Kontenjan, sınıf düzeyleri ve son başvuru günü; gün, saat ve yer takvim etkinliğinden düzenlenir */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Oturumun kişi kontenjanı (1–1000) */
+                    capacity: number;
+                    /** @description Başvurulabilir sınıf düzeyleri (öğrencinin başvurudaki sınıfı, 1–12) */
+                    gradeLevels: number[];
+                    /** @description Son başvuru günü (dahil); oturum gününden sonra olamaz */
+                    applicationDeadline: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExam"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listScholarshipExamApplications: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                /** @description Öğrenci ya da veli adı, telefon ya da başvuru numarası */
+                q?: string;
+                status?: "active" | "cancelled";
+                sessionId?: string;
+                /** @description `true`: yalnız sonucu girilmemiş başvurular (sonuç girişi seçicisi) */
+                withoutResult?: "true" | "false";
+            };
+            header?: never;
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExamApplication"][];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createScholarshipExamApplication: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path: {
+                examId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Mevcut aday (`prospect`) ya da yeni başvurucu (`applicant`) için başvuru */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "prospect";
+                    /** @description Mevcut aday kaydı; ad ve iletişim aday kartından okunur */
+                    prospectId: string;
+                    /** @description Öğrencinin başvurudaki sınıf düzeyi (1–12) */
+                    gradeLevel: number;
+                    /**
+                     * Format: uuid
+                     * @description Seçilen oturum (aynı sınavın)
+                     */
+                    sessionId: string;
+                } | {
+                    /** @enum {string} */
+                    kind: "applicant";
+                    /** @description Öğrencinin adı soyadı (2–80) */
+                    studentName: string;
+                    /** @description Öğrencinin başvurudaki sınıf düzeyi (1–12) */
+                    gradeLevel: number;
+                    /** @description Velinin adı soyadı (2–80) */
+                    guardianName: string;
+                    /** @description Veli telefonu (05XXXXXXXXX) */
+                    guardianPhone: string;
+                    /** @description İsteğe bağlı veli e-postası; boş metin "yok" */
+                    guardianEmail?: "" | string;
+                    /** @description Veliye gösterilen aydınlatma metninin sürümü (DOM-KAY-003) */
+                    privacyNoticeVersion: string;
+                    /** @description Kanal bazında ticari ileti izni; verilmeyen kanal kapalı (DOM-KAY-004) */
+                    marketingConsent?: {
+                        sms?: boolean;
+                        email?: boolean;
+                        call?: boolean;
+                    };
+                    /**
+                     * Format: uuid
+                     * @description Seçilen oturum (aynı sınavın)
+                     */
+                    sessionId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExamApplication"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    moveScholarshipExamApplication: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                examId: string;
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        /** @description Başvurunun yeni oturumu */
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description Seçilen oturum (aynı sınavın)
+                     */
+                    sessionId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExamApplication"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cancelScholarshipExamApplication: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                examId: string;
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ScholarshipExamApplication"];
                     };
                 };
             };

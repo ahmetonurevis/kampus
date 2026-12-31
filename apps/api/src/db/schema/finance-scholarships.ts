@@ -7,6 +7,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -43,10 +44,17 @@ export const scholarshipPrograms = pgTable(
     amountCents: bigint('amount_cents', { mode: 'number' }),
     capacity: integer('capacity').notNull(),
     notifiedDate: date('notified_date'),
+    /** Bursluluk sınavı eşikleri (DOM-FIN-168, K-562); yalnız oranlı programda. */
+    examMinScore: numeric('exam_min_score', { precision: 7, scale: 2, mode: 'number' }),
+    examMaxRank: integer('exam_max_rank'),
     ...requiredColumns(),
   },
   (table) => [
     primaryKey({ name: 'scholarship_programs_pkey', columns: [table.institutionId, table.id] }),
+    check(
+      'scholarship_programs_exam_threshold_check',
+      sql`(${table.examMinScore} is null and ${table.examMaxRank} is null) or (${table.percentBasisPoints} is not null and (${table.examMinScore} is null or ${table.examMinScore} >= 0) and (${table.examMaxRank} is null or ${table.examMaxRank} >= 1))`,
+    ),
     check(
       'scholarship_programs_value_check',
       sql`(${table.percentBasisPoints} is null) <> (${table.amountCents} is null)`,

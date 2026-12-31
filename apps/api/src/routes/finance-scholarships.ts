@@ -38,6 +38,12 @@ const programSchema = z.object({
   amountCents: z.number().int().nullable().describe('Sabit tutar, kuruş'),
   capacity: z.number().int().describe('Burslu sayısı üst sınırı'),
   notifiedDate: z.string().nullable().describe('Bildirim günü (YYYY-MM-DD); boşsa kullanılamaz'),
+  examMinScore: z.number().nullable().describe('Bursluluk sınavı en az puan eşiği (DOM-FIN-168)'),
+  examMaxRank: z
+    .number()
+    .int()
+    .nullable()
+    .describe('Bursluluk sınavı en geç sıra eşiği (1 en iyi; DOM-FIN-168)'),
   version: z.number().int().describe('`If-Match` için kayıt sürümü'),
 })
 const listedProgramSchema = programSchema.extend({
@@ -122,7 +128,7 @@ export function registerFinanceScholarshipRoutes(app: FastifyInstance) {
         tags: ['finance-scholarships'],
         summary: 'Burs programı aç',
         description:
-          'Şart, oran ya da tutar, süre, burslu sayısı ve kesilme koşullarıyla program açar (DOM-FIN-025). Oran ve tutardan yalnız biri verilir. Aynı yılda aynı ad 409 `scholarship_program_exists`. Bildirim günü işlenene kadar program kullanılamaz. Roller: `yonetici`.',
+          'Şart, oran ya da tutar, süre, burslu sayısı ve kesilme koşullarıyla program açar (DOM-FIN-025). Oran ve tutardan yalnız biri verilir. İsteğe bağlı sınav eşikleri (`examMinScore`, `examMaxRank`) yalnız oranlı programda verilir ve burs teklifi önerisinde kullanılır (DOM-FIN-168). Aynı yılda aynı ad 409 `scholarship_program_exists`. Bildirim günü işlenene kadar program kullanılamaz. Roller: `yonetici`.',
         headers: commandHeadersSchema('optional', { ifMatch: false }),
         body: createScholarshipProgramSchema,
         response: { 201: listedProgramResponse, ...commandErrors },

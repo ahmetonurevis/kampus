@@ -82338,6 +82338,26 @@
                               "null"
                             ]
                           },
+                          "examMinScore": {
+                            "description": "Bursluluk sınavı en az puan eşiği (DOM-FIN-168)",
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "examMaxRank": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Bursluluk sınavı en geç sıra eşiği (1 en iyi; DOM-FIN-168)"
+                          },
                           "version": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -82362,6 +82382,8 @@
                           "amountCents",
                           "capacity",
                           "notifiedDate",
+                          "examMinScore",
+                          "examMaxRank",
                           "version",
                           "awardedCount"
                         ],
@@ -82469,7 +82491,7 @@
         "tags": [
           "finance-scholarships"
         ],
-        "description": "Şart, oran ya da tutar, süre, burslu sayısı ve kesilme koşullarıyla program açar (DOM-FIN-025). Oran ve tutardan yalnız biri verilir. Aynı yılda aynı ad 409 `scholarship_program_exists`. Bildirim günü işlenene kadar program kullanılamaz. Roller: `yonetici`.",
+        "description": "Şart, oran ya da tutar, süre, burslu sayısı ve kesilme koşullarıyla program açar (DOM-FIN-025). Oran ve tutardan yalnız biri verilir. İsteğe bağlı sınav eşikleri (`examMinScore`, `examMaxRank`) yalnız oranlı programda verilir ve burs teklifi önerisinde kullanılır (DOM-FIN-168). Aynı yılda aynı ad 409 `scholarship_program_exists`. Bildirim günü işlenene kadar program kullanılamaz. Roller: `yonetici`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -82516,6 +82538,16 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 100000
+                  },
+                  "examMinScore": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 99999.99
+                  },
+                  "examMaxRank": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
                   }
                 },
                 "required": [
@@ -82614,6 +82646,26 @@
                             "null"
                           ]
                         },
+                        "examMinScore": {
+                          "description": "Bursluluk sınavı en az puan eşiği (DOM-FIN-168)",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "examMaxRank": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Bursluluk sınavı en geç sıra eşiği (1 en iyi; DOM-FIN-168)"
+                        },
                         "version": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -82638,6 +82690,8 @@
                         "amountCents",
                         "capacity",
                         "notifiedDate",
+                        "examMinScore",
+                        "examMaxRank",
                         "version",
                         "awardedCount"
                       ],
@@ -82866,6 +82920,26 @@
                             "null"
                           ]
                         },
+                        "examMinScore": {
+                          "description": "Bursluluk sınavı en az puan eşiği (DOM-FIN-168)",
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "examMaxRank": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Bursluluk sınavı en geç sıra eşiği (1 en iyi; DOM-FIN-168)"
+                        },
                         "version": {
                           "type": "integer",
                           "minimum": -9007199254740991,
@@ -82884,6 +82958,8 @@
                         "amountCents",
                         "capacity",
                         "notifiedDate",
+                        "examMinScore",
+                        "examMaxRank",
                         "version"
                       ],
                       "additionalProperties": false
@@ -83310,6 +83386,2965 @@
                         "amountCents",
                         "mebbisRecordedDate",
                         "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance/scholarship-exam-results": {
+      "get": {
+        "operationId": "listScholarshipExamResults",
+        "summary": "Bursluluk sınavı sonuçlarını listele",
+        "tags": [
+          "finance-scholarships"
+        ],
+        "description": "Sonuçlar yeni eğitim yılı önce, puan yüksekten; her satırda sonuçtan önerilen program (bildirilmiş, kontenjanı dolmamış, eşiği tutan en yüksek oranlı program; K-562) ve son teklif (durum bugüne göre, `expired` süresi doldu). `academicYear` süzer, `q` aday ya da sınav adında arar. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "parameters": [
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "description": "Sayfa numarası"
+          },
+          {
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "description": "Sayfa boyutu (≤ 100)"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 2000,
+              "maximum": 2100
+            },
+            "in": "query",
+            "name": "academicYear",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80
+            },
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "description": "Aday ya da sınav adında arama"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "academicYear": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "examName": {
+                            "type": "string"
+                          },
+                          "examDate": {
+                            "type": "string"
+                          },
+                          "candidateName": {
+                            "type": "string"
+                          },
+                          "score": {
+                            "type": "number"
+                          },
+                          "rank": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "subjectKind": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "prospect",
+                                  "student"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "subjectId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "csv"
+                            ]
+                          },
+                          "applicationId": {
+                            "description": "ON-136 başvurusu; bugün boş",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991,
+                            "description": "`If-Match` için sonuç sürümü"
+                          },
+                          "suggestion": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "programId": {
+                                    "type": "string"
+                                  },
+                                  "programName": {
+                                    "type": "string"
+                                  },
+                                  "percentBasisPoints": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "programId",
+                                  "programName",
+                                  "percentBasisPoints"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Sonuçtan önerilen program (K-562); okumada hesaplanır"
+                          },
+                          "hasOffers": {
+                            "type": "boolean",
+                            "description": "Arşivlenmemiş teklifi var; varsa sonuç silinmez"
+                          },
+                          "offer": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "draft",
+                                      "sent",
+                                      "accepted",
+                                      "rejected",
+                                      "expired"
+                                    ],
+                                    "description": "`expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)"
+                                  },
+                                  "validUntilDate": {
+                                    "type": "string",
+                                    "description": "Geçerlilik son günü (YYYY-MM-DD, dahil)"
+                                  },
+                                  "sentDate": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "decidedDate": {
+                                    "description": "Kabul ya da ret günü",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "decisionChannel": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "in_person",
+                                          "phone",
+                                          "email",
+                                          "written"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "suggestedProgramId": {
+                                    "description": "Teklif anında önerilen program",
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "overrideReason": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "version": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991,
+                                    "description": "`If-Match` için teklif sürümü"
+                                  },
+                                  "program": {
+                                    "type": "object",
+                                    "properties": {
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "percentBasisPoints": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Oran, on binde birlik"
+                                      },
+                                      "amountCents": {
+                                        "anyOf": [
+                                          {
+                                            "type": "integer",
+                                            "minimum": -9007199254740991,
+                                            "maximum": 9007199254740991
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ],
+                                        "description": "Sabit tutar, kuruş"
+                                      },
+                                      "conditions": {
+                                        "type": "string"
+                                      },
+                                      "terminationConditions": {
+                                        "type": "string"
+                                      },
+                                      "durationNote": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "id",
+                                      "name",
+                                      "percentBasisPoints",
+                                      "amountCents",
+                                      "conditions",
+                                      "terminationConditions",
+                                      "durationNote"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "status",
+                                  "validUntilDate",
+                                  "sentDate",
+                                  "decidedDate",
+                                  "decisionChannel",
+                                  "suggestedProgramId",
+                                  "overrideReason",
+                                  "version",
+                                  "program"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Son teklif"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "academicYear",
+                          "examName",
+                          "examDate",
+                          "candidateName",
+                          "score",
+                          "rank",
+                          "subjectKind",
+                          "subjectId",
+                          "source",
+                          "applicationId",
+                          "version",
+                          "suggestion",
+                          "hasOffers",
+                          "offer"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PageMeta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "recordScholarshipExamResult",
+        "summary": "Bursluluk sınavı sonucunu gir",
+        "tags": [
+          "finance-scholarships"
+        ],
+        "description": "Sınav adı, günü, eğitim yılı, puan ve isteğe bağlı sıra. Kurumdaki aday ya da öğrenci (`subject`) seçilirse ad kayıttan alınır (başka kurumun kaydı 404); seçilmezse `candidateName` yazılır. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "academicYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "examName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "examDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "score": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 99999.99
+                  },
+                  "rank": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  },
+                  "subject": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "prospect",
+                          "student"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "candidateName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  }
+                },
+                "required": [
+                  "academicYear",
+                  "examName",
+                  "examDate",
+                  "score"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "academicYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "examName": {
+                          "type": "string"
+                        },
+                        "examDate": {
+                          "type": "string"
+                        },
+                        "candidateName": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "rank": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectKind": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "prospect",
+                                "student"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "manual",
+                            "csv"
+                          ]
+                        },
+                        "applicationId": {
+                          "description": "ON-136 başvurusu; bugün boş",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için sonuç sürümü"
+                        },
+                        "suggestion": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "programId": {
+                                  "type": "string"
+                                },
+                                "programName": {
+                                  "type": "string"
+                                },
+                                "percentBasisPoints": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "programId",
+                                "programName",
+                                "percentBasisPoints"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Sonuçtan önerilen program (K-562); okumada hesaplanır"
+                        },
+                        "hasOffers": {
+                          "type": "boolean",
+                          "description": "Arşivlenmemiş teklifi var; varsa sonuç silinmez"
+                        },
+                        "offer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "draft",
+                                    "sent",
+                                    "accepted",
+                                    "rejected",
+                                    "expired"
+                                  ],
+                                  "description": "`expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)"
+                                },
+                                "validUntilDate": {
+                                  "type": "string",
+                                  "description": "Geçerlilik son günü (YYYY-MM-DD, dahil)"
+                                },
+                                "sentDate": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decidedDate": {
+                                  "description": "Kabul ya da ret günü",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decisionChannel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "in_person",
+                                        "phone",
+                                        "email",
+                                        "written"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "suggestedProgramId": {
+                                  "description": "Teklif anında önerilen program",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "overrideReason": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "`If-Match` için teklif sürümü"
+                                },
+                                "program": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "percentBasisPoints": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Oran, on binde birlik"
+                                    },
+                                    "amountCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Sabit tutar, kuruş"
+                                    },
+                                    "conditions": {
+                                      "type": "string"
+                                    },
+                                    "terminationConditions": {
+                                      "type": "string"
+                                    },
+                                    "durationNote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "percentBasisPoints",
+                                    "amountCents",
+                                    "conditions",
+                                    "terminationConditions",
+                                    "durationNote"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "status",
+                                "validUntilDate",
+                                "sentDate",
+                                "decidedDate",
+                                "decisionChannel",
+                                "suggestedProgramId",
+                                "overrideReason",
+                                "version",
+                                "program"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Son teklif"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "academicYear",
+                        "examName",
+                        "examDate",
+                        "candidateName",
+                        "score",
+                        "rank",
+                        "subjectKind",
+                        "subjectId",
+                        "source",
+                        "applicationId",
+                        "version",
+                        "suggestion",
+                        "hasOffers",
+                        "offer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance/scholarship-exam-results/import": {
+      "post": {
+        "operationId": "importScholarshipExamResults",
+        "summary": "Bursluluk sınavı sonuçlarını CSV'den al",
+        "tags": [
+          "finance-scholarships"
+        ],
+        "description": "Başlıklı CSV (`ad soyad;puan;sıra`; sıra isteğe bağlı, puan virgüllü olabilir), en çok 2.000 satır. Tek hatalı satırda hiçbir sonuç yazılmaz: 422 `scholarship_result_csv_invalid` (ileti satır numarasını verir). Aktarılan sonuçlar kurum kaydına bağlanmaz. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "academicYear": {
+                    "type": "integer",
+                    "minimum": 2000,
+                    "maximum": 2100
+                  },
+                  "examName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "examDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "csv": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200000
+                  }
+                },
+                "required": [
+                  "academicYear",
+                  "examName",
+                  "examDate",
+                  "csv"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "imported": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "Yazılan sonuç sayısı"
+                        }
+                      },
+                      "required": [
+                        "imported"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance/scholarship-exam-results/{resultId}": {
+      "delete": {
+        "operationId": "archiveScholarshipExamResult",
+        "summary": "Bursluluk sınavı sonucunu sil",
+        "tags": [
+          "finance-scholarships"
+        ],
+        "description": "Teklifi olmayan sonuç arşivlenir; teklifi olan 409 `scholarship_result_has_offer`. `If-Match` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "resultId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "archived": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "archived"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance/scholarship-offers": {
+      "post": {
+        "operationId": "createScholarshipOffer",
+        "summary": "Burs teklifi oluştur",
+        "tags": [
+          "finance-scholarships"
+        ],
+        "description": "Sonuca taslak teklif: program sonucun eğitim yılının ve bildirilmiş olmalı (başka yılın ya da kurumun programı 404, bildirilmemiş 422 `scholarship_program_not_notified`); geçerlilik son günü bugünden en çok 90 gün sonra (422 `scholarship_offer_valid_until_past`, `scholarship_offer_valid_until_far`). Önerilen programdan farklı (ya da önerisiz sonuçta) program 5–500 karakter `overrideReason` ister (422 `scholarship_offer_reason_required`; denetimde alan adı). Sonucun açık teklifi varsa 409 `scholarship_offer_exists`. Kontenjan ayrılmaz. Yanıt sonuç satırıdır. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resultId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "programId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "validUntilDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "overrideReason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "resultId",
+                  "programId",
+                  "validUntilDate"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": true,
+            "description": "Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "academicYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "examName": {
+                          "type": "string"
+                        },
+                        "examDate": {
+                          "type": "string"
+                        },
+                        "candidateName": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "rank": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectKind": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "prospect",
+                                "student"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "manual",
+                            "csv"
+                          ]
+                        },
+                        "applicationId": {
+                          "description": "ON-136 başvurusu; bugün boş",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için sonuç sürümü"
+                        },
+                        "suggestion": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "programId": {
+                                  "type": "string"
+                                },
+                                "programName": {
+                                  "type": "string"
+                                },
+                                "percentBasisPoints": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "programId",
+                                "programName",
+                                "percentBasisPoints"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Sonuçtan önerilen program (K-562); okumada hesaplanır"
+                        },
+                        "hasOffers": {
+                          "type": "boolean",
+                          "description": "Arşivlenmemiş teklifi var; varsa sonuç silinmez"
+                        },
+                        "offer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "draft",
+                                    "sent",
+                                    "accepted",
+                                    "rejected",
+                                    "expired"
+                                  ],
+                                  "description": "`expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)"
+                                },
+                                "validUntilDate": {
+                                  "type": "string",
+                                  "description": "Geçerlilik son günü (YYYY-MM-DD, dahil)"
+                                },
+                                "sentDate": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decidedDate": {
+                                  "description": "Kabul ya da ret günü",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decisionChannel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "in_person",
+                                        "phone",
+                                        "email",
+                                        "written"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "suggestedProgramId": {
+                                  "description": "Teklif anında önerilen program",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "overrideReason": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "`If-Match` için teklif sürümü"
+                                },
+                                "program": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "percentBasisPoints": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Oran, on binde birlik"
+                                    },
+                                    "amountCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Sabit tutar, kuruş"
+                                    },
+                                    "conditions": {
+                                      "type": "string"
+                                    },
+                                    "terminationConditions": {
+                                      "type": "string"
+                                    },
+                                    "durationNote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "percentBasisPoints",
+                                    "amountCents",
+                                    "conditions",
+                                    "terminationConditions",
+                                    "durationNote"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "status",
+                                "validUntilDate",
+                                "sentDate",
+                                "decidedDate",
+                                "decisionChannel",
+                                "suggestedProgramId",
+                                "overrideReason",
+                                "version",
+                                "program"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Son teklif"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "academicYear",
+                        "examName",
+                        "examDate",
+                        "candidateName",
+                        "score",
+                        "rank",
+                        "subjectKind",
+                        "subjectId",
+                        "source",
+                        "applicationId",
+                        "version",
+                        "suggestion",
+                        "hasOffers",
+                        "offer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance/scholarship-offers/{offerId}/send": {
+      "post": {
+        "operationId": "sendScholarshipOffer",
+        "summary": "Burs teklifini gönderildi yap",
+        "tags": [
+          "finance-scholarships"
+        ],
+        "description": "Taslak teklif bugünle gönderilir; mektup PDF'i kurumun kanalıyla iletilir. Taslak değilse 409 `scholarship_offer_not_draft`, son günü geçmişse 422 `scholarship_offer_valid_until_past`. `If-Match` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "offerId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "academicYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "examName": {
+                          "type": "string"
+                        },
+                        "examDate": {
+                          "type": "string"
+                        },
+                        "candidateName": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "rank": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectKind": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "prospect",
+                                "student"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "manual",
+                            "csv"
+                          ]
+                        },
+                        "applicationId": {
+                          "description": "ON-136 başvurusu; bugün boş",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için sonuç sürümü"
+                        },
+                        "suggestion": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "programId": {
+                                  "type": "string"
+                                },
+                                "programName": {
+                                  "type": "string"
+                                },
+                                "percentBasisPoints": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "programId",
+                                "programName",
+                                "percentBasisPoints"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Sonuçtan önerilen program (K-562); okumada hesaplanır"
+                        },
+                        "hasOffers": {
+                          "type": "boolean",
+                          "description": "Arşivlenmemiş teklifi var; varsa sonuç silinmez"
+                        },
+                        "offer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "draft",
+                                    "sent",
+                                    "accepted",
+                                    "rejected",
+                                    "expired"
+                                  ],
+                                  "description": "`expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)"
+                                },
+                                "validUntilDate": {
+                                  "type": "string",
+                                  "description": "Geçerlilik son günü (YYYY-MM-DD, dahil)"
+                                },
+                                "sentDate": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decidedDate": {
+                                  "description": "Kabul ya da ret günü",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decisionChannel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "in_person",
+                                        "phone",
+                                        "email",
+                                        "written"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "suggestedProgramId": {
+                                  "description": "Teklif anında önerilen program",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "overrideReason": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "`If-Match` için teklif sürümü"
+                                },
+                                "program": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "percentBasisPoints": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Oran, on binde birlik"
+                                    },
+                                    "amountCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Sabit tutar, kuruş"
+                                    },
+                                    "conditions": {
+                                      "type": "string"
+                                    },
+                                    "terminationConditions": {
+                                      "type": "string"
+                                    },
+                                    "durationNote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "percentBasisPoints",
+                                    "amountCents",
+                                    "conditions",
+                                    "terminationConditions",
+                                    "durationNote"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "status",
+                                "validUntilDate",
+                                "sentDate",
+                                "decidedDate",
+                                "decisionChannel",
+                                "suggestedProgramId",
+                                "overrideReason",
+                                "version",
+                                "program"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Son teklif"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "academicYear",
+                        "examName",
+                        "examDate",
+                        "candidateName",
+                        "score",
+                        "rank",
+                        "subjectKind",
+                        "subjectId",
+                        "source",
+                        "applicationId",
+                        "version",
+                        "suggestion",
+                        "hasOffers",
+                        "offer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance/scholarship-offers/{offerId}/decide": {
+      "post": {
+        "operationId": "decideScholarshipOffer",
+        "summary": "Burs teklifinin kabul ya da reddini kaydet",
+        "tags": [
+          "finance-scholarships"
+        ],
+        "description": "Yönetici veli ya da adayın kararını kanal ve günle onun adına kaydeder (K-564). Yalnız gönderilmiş ve süresi dolmamış teklifte (bugüne göre): süresi dolmuş 422 `scholarship_offer_expired`, gönderilmemiş ya da kararı kayıtlı 409 `scholarship_offer_not_sent`, karar günü gönderimden önce ya da gelecekte 422 `scholarship_offer_decided_date_invalid`. Kabul bursu atamaz: atama kesin kayıtta ya da yenilemede aynı programla yapılır (DOM-FIN-025, K-563). `If-Match` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "accepted",
+                      "rejected"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "in_person",
+                      "phone",
+                      "email",
+                      "written"
+                    ]
+                  },
+                  "decidedDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  }
+                },
+                "required": [
+                  "decision",
+                  "channel",
+                  "decidedDate"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "offerId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "academicYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "examName": {
+                          "type": "string"
+                        },
+                        "examDate": {
+                          "type": "string"
+                        },
+                        "candidateName": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "rank": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectKind": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "prospect",
+                                "student"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "manual",
+                            "csv"
+                          ]
+                        },
+                        "applicationId": {
+                          "description": "ON-136 başvurusu; bugün boş",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için sonuç sürümü"
+                        },
+                        "suggestion": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "programId": {
+                                  "type": "string"
+                                },
+                                "programName": {
+                                  "type": "string"
+                                },
+                                "percentBasisPoints": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "programId",
+                                "programName",
+                                "percentBasisPoints"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Sonuçtan önerilen program (K-562); okumada hesaplanır"
+                        },
+                        "hasOffers": {
+                          "type": "boolean",
+                          "description": "Arşivlenmemiş teklifi var; varsa sonuç silinmez"
+                        },
+                        "offer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "draft",
+                                    "sent",
+                                    "accepted",
+                                    "rejected",
+                                    "expired"
+                                  ],
+                                  "description": "`expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)"
+                                },
+                                "validUntilDate": {
+                                  "type": "string",
+                                  "description": "Geçerlilik son günü (YYYY-MM-DD, dahil)"
+                                },
+                                "sentDate": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decidedDate": {
+                                  "description": "Kabul ya da ret günü",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decisionChannel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "in_person",
+                                        "phone",
+                                        "email",
+                                        "written"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "suggestedProgramId": {
+                                  "description": "Teklif anında önerilen program",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "overrideReason": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "`If-Match` için teklif sürümü"
+                                },
+                                "program": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "percentBasisPoints": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Oran, on binde birlik"
+                                    },
+                                    "amountCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Sabit tutar, kuruş"
+                                    },
+                                    "conditions": {
+                                      "type": "string"
+                                    },
+                                    "terminationConditions": {
+                                      "type": "string"
+                                    },
+                                    "durationNote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "percentBasisPoints",
+                                    "amountCents",
+                                    "conditions",
+                                    "terminationConditions",
+                                    "durationNote"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "status",
+                                "validUntilDate",
+                                "sentDate",
+                                "decidedDate",
+                                "decisionChannel",
+                                "suggestedProgramId",
+                                "overrideReason",
+                                "version",
+                                "program"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Son teklif"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "academicYear",
+                        "examName",
+                        "examDate",
+                        "candidateName",
+                        "score",
+                        "rank",
+                        "subjectKind",
+                        "subjectId",
+                        "source",
+                        "applicationId",
+                        "version",
+                        "suggestion",
+                        "hasOffers",
+                        "offer"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/finance/scholarship-offers/{offerId}": {
+      "delete": {
+        "operationId": "archiveScholarshipOffer",
+        "summary": "Taslak burs teklifini sil",
+        "tags": [
+          "finance-scholarships"
+        ],
+        "description": "Yalnız taslak arşivlenir; gönderilmiş teklif 409 `scholarship_offer_not_draft`. Yanıt sonuç satırıdır. `If-Match` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "in": "path",
+            "name": "offerId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{8,128}$"
+            },
+            "in": "header",
+            "name": "idempotency-key",
+            "required": false,
+            "description": "İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^(W\\/)?\"?\\d{1,9}\"?$"
+            },
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "description": "Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `\"4\"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "academicYear": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "examName": {
+                          "type": "string"
+                        },
+                        "examDate": {
+                          "type": "string"
+                        },
+                        "candidateName": {
+                          "type": "string"
+                        },
+                        "score": {
+                          "type": "number"
+                        },
+                        "rank": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectKind": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "prospect",
+                                "student"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "subjectId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "manual",
+                            "csv"
+                          ]
+                        },
+                        "applicationId": {
+                          "description": "ON-136 başvurusu; bugün boş",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "`If-Match` için sonuç sürümü"
+                        },
+                        "suggestion": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "programId": {
+                                  "type": "string"
+                                },
+                                "programName": {
+                                  "type": "string"
+                                },
+                                "percentBasisPoints": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                }
+                              },
+                              "required": [
+                                "programId",
+                                "programName",
+                                "percentBasisPoints"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Sonuçtan önerilen program (K-562); okumada hesaplanır"
+                        },
+                        "hasOffers": {
+                          "type": "boolean",
+                          "description": "Arşivlenmemiş teklifi var; varsa sonuç silinmez"
+                        },
+                        "offer": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "draft",
+                                    "sent",
+                                    "accepted",
+                                    "rejected",
+                                    "expired"
+                                  ],
+                                  "description": "`expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)"
+                                },
+                                "validUntilDate": {
+                                  "type": "string",
+                                  "description": "Geçerlilik son günü (YYYY-MM-DD, dahil)"
+                                },
+                                "sentDate": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decidedDate": {
+                                  "description": "Kabul ya da ret günü",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "decisionChannel": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "in_person",
+                                        "phone",
+                                        "email",
+                                        "written"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "suggestedProgramId": {
+                                  "description": "Teklif anında önerilen program",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "overrideReason": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "version": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991,
+                                  "description": "`If-Match` için teklif sürümü"
+                                },
+                                "program": {
+                                  "type": "object",
+                                  "properties": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "percentBasisPoints": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Oran, on binde birlik"
+                                    },
+                                    "amountCents": {
+                                      "anyOf": [
+                                        {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ],
+                                      "description": "Sabit tutar, kuruş"
+                                    },
+                                    "conditions": {
+                                      "type": "string"
+                                    },
+                                    "terminationConditions": {
+                                      "type": "string"
+                                    },
+                                    "durationNote": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "name",
+                                    "percentBasisPoints",
+                                    "amountCents",
+                                    "conditions",
+                                    "terminationConditions",
+                                    "durationNote"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "status",
+                                "validUntilDate",
+                                "sentDate",
+                                "decidedDate",
+                                "decisionChannel",
+                                "suggestedProgramId",
+                                "overrideReason",
+                                "version",
+                                "program"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Son teklif"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "academicYear",
+                        "examName",
+                        "examDate",
+                        "candidateName",
+                        "score",
+                        "rank",
+                        "subjectKind",
+                        "subjectId",
+                        "source",
+                        "applicationId",
+                        "version",
+                        "suggestion",
+                        "hasOffers",
+                        "offer"
                       ],
                       "additionalProperties": false
                     }

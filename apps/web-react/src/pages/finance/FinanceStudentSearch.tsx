@@ -8,7 +8,8 @@ import { useDebouncedValue } from '@/hooks/use-debounced-value.ts'
 /**
  * Öğrenci seçimi (servis ataması ve kulüp üyeliği; DOM-FIN-142): ad ya da numarayla arama (en az
  * 2 karakter), ilk 5 sonuç. Seçilen öğrenci adıyla görünür ve kaldırılabilir. Etkinlik ve kurum
- * denetimi sunucudadır.
+ * denetimi sunucudadır. `collection: 'prospects'` aynı aramayı adaylarda yapar (burs teklifi,
+ * DOM-FIN-168).
  */
 export function FinanceStudentSearch({
   label,
@@ -16,7 +17,9 @@ export function FinanceStudentSearch({
   onChange,
   error,
   disabled,
+  collection = 'students',
 }: {
+  collection?: 'students' | 'prospects'
   label: string
   value: string
   onChange: (studentId: string) => void
@@ -26,8 +29,9 @@ export function FinanceStudentSearch({
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState('')
   const search = useDebouncedValue(query).trim()
+  const noun = collection === 'students' ? 'Öğrenci' : 'Aday'
   const students = useCoreList(
-    'students',
+    collection,
     { q: search, pageSize: 5 },
     { enabled: search.length >= 2 },
   )
@@ -35,7 +39,7 @@ export function FinanceStudentSearch({
   if (value !== '')
     return (
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm">{`Öğrenci: ${picked}`}</span>
+        <span className="text-sm">{`${noun}: ${picked}`}</span>
         <Button
           type="button"
           variant="ghost"
@@ -43,7 +47,7 @@ export function FinanceStudentSearch({
           disabled={disabled}
           onClick={() => onChange('')}
         >
-          Öğrenciyi değiştir
+          {collection === 'students' ? 'Öğrenciyi değiştir' : 'Adayı değiştir'}
         </Button>
       </div>
     )
@@ -60,7 +64,7 @@ export function FinanceStudentSearch({
       />
       {error ? <p className="text-sm text-danger">{error}</p> : null}
       {search.length >= 2 ? (
-        <ul aria-label="Öğrenci arama sonuçları" className="grid gap-1">
+        <ul aria-label={`${noun} arama sonuçları`} className="grid gap-1">
           {(students.data?.rows ?? []).map(({ record }) => (
             <li key={record.id}>
               <Button
@@ -79,7 +83,7 @@ export function FinanceStudentSearch({
             </li>
           ))}
           {students.isSuccess && students.data.rows.length === 0 ? (
-            <li className="text-sm text-muted-foreground">Öğrenci bulunamadı.</li>
+            <li className="text-sm text-muted-foreground">{`${noun} bulunamadı.`}</li>
           ) : null}
         </ul>
       ) : null}

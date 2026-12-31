@@ -106,6 +106,8 @@ export function createScholarshipProgramCommand(
           percentBasisPoints: plan.percentBasisPoints ?? null,
           amountCents: plan.amountCents ?? null,
           capacity: plan.capacity,
+          examMinScore: plan.examMinScore ?? null,
+          examMaxRank: plan.examMaxRank ?? null,
           now: ctx.now,
         })
         await auditWork(tx, ctx, 'scholarship.create', { type: PROGRAM, id }, Object.keys(plan))

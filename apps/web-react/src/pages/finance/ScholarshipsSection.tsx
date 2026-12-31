@@ -351,7 +351,9 @@ function ProgramModal({ academicYear, onClose }: { academicYear: number; onClose
           name === 'conditions' ||
           name === 'terminationConditions' ||
           name === 'durationNote' ||
-          name === 'capacity'
+          name === 'capacity' ||
+          name === 'examMinScore' ||
+          name === 'examMaxRank'
         )
           form.setError(name, error, { shouldFocus: true })
         else form.setError('root.server', error)
@@ -455,6 +457,38 @@ function ProgramModal({ academicYear, onClose }: { academicYear: number; onClose
               )}
             </FormField>
           )}
+          {kind === 'percent' ? (
+            <>
+              <FormField
+                id="burs-sinav-puan"
+                label="Sınav eşiği: en az puan (isteğe bağlı)"
+                error={errors.examMinScore}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    {...form.register('examMinScore')}
+                    inputMode="decimal"
+                    disabled={busy}
+                  />
+                )}
+              </FormField>
+              <FormField
+                id="burs-sinav-sira"
+                label="Sınav eşiği: en geç sıra (isteğe bağlı)"
+                error={errors.examMaxRank}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    {...form.register('examMaxRank')}
+                    inputMode="numeric"
+                    disabled={busy}
+                  />
+                )}
+              </FormField>
+            </>
+          ) : null}
         </div>
         {errors.root?.server?.message ? (
           <p role="alert" className="text-sm text-danger">

@@ -371,6 +371,11 @@ const ONUR_IDEMPOTENT_ENDPOINTS = [
   'POST /api/v1/prospects/open-days',
   'POST /api/v1/prospects/open-days/{openDayId}/registrations',
   'POST /api/v1/prospects/open-days/{openDayId}/registrations/{registrationId}/convert',
+  // Bursluluk sınavı sonucu, CSV aktarımı ve burs teklifi; çift tıklama ikinci sonucu ya da
+  // teklifi yazmaz (routes/finance-scholarship-offers.ts; DOM-FIN-168, ON-137).
+  'POST /api/v1/finance/scholarship-exam-results',
+  'POST /api/v1/finance/scholarship-exam-results/import',
+  'POST /api/v1/finance/scholarship-offers',
 ]
 // Onur: kayıt ve finans sonu
 

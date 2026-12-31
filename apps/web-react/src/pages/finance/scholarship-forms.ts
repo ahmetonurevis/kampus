@@ -18,6 +18,19 @@ export function parsePercentInput(text: string): number | null {
   return points >= 1 && points <= 10_000 ? points : null
 }
 
+/** "92,5" ya da "88" → puan (en çok iki ondalık); boş ya da geçersizse `null`. */
+export function parseScoreInput(text: string): number | null {
+  const value = text.trim()
+  if (!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(value)) return null
+  return Number(value.replace(',', '.'))
+}
+
+/** "3" → sıra; boş ya da geçersizse `null`. */
+export function parseRankInput(text: string): number | null {
+  const value = text.trim()
+  return /^[1-9]\d{0,5}$/.test(value) ? Number(value) : null
+}
+
 export const programFormSchema = z
   .object({
     name: shape.name,
@@ -28,6 +41,9 @@ export const programFormSchema = z
     percent: z.string(),
     amount: z.string(),
     capacity: z.string().regex(/^[1-9]\d{0,4}$/, 'Burslu sayısını girin.'),
+    // Bursluluk sınavı eşikleri (DOM-FIN-168): isteğe bağlı, yalnız oranlı programda.
+    examMinScore: z.string(),
+    examMaxRank: z.string(),
   })
   .superRefine((value, context) => {
     if (value.valueKind === 'percent' && parsePercentInput(value.percent) === null)
@@ -42,6 +58,18 @@ export const programFormSchema = z
         path: ['amount'],
         message: 'Tutarı 1.234,56 biçiminde girin.',
       })
+    if (value.examMinScore.trim() !== '' && parseScoreInput(value.examMinScore) === null)
+      context.addIssue({
+        code: 'custom',
+        path: ['examMinScore'],
+        message: 'Puanı 92,5 biçiminde girin.',
+      })
+    if (value.examMaxRank.trim() !== '' && parseRankInput(value.examMaxRank) === null)
+      context.addIssue({
+        code: 'custom',
+        path: ['examMaxRank'],
+        message: 'Sırayı 1 ya da daha büyük tam sayı girin.',
+      })
   })
 export type ProgramFormValues = z.input<typeof programFormSchema>
 
@@ -54,6 +82,8 @@ export const programDefaults = (): ProgramFormValues => ({
   percent: '',
   amount: '',
   capacity: '',
+  examMinScore: '',
+  examMaxRank: '',
 })
 
 export function programBody(
@@ -68,9 +98,16 @@ export function programBody(
     durationNote: values.durationNote,
     capacity: Number(values.capacity),
   }
-  return values.valueKind === 'percent'
-    ? { ...shared, percentBasisPoints: parsePercentInput(values.percent) ?? 0 }
-    : { ...shared, amountCents: parseAmountInput(values.amount) ?? 0 }
+  if (values.valueKind === 'amount')
+    return { ...shared, amountCents: parseAmountInput(values.amount) ?? 0 }
+  const minScore = parseScoreInput(values.examMinScore)
+  const maxRank = parseRankInput(values.examMaxRank)
+  return {
+    ...shared,
+    percentBasisPoints: parsePercentInput(values.percent) ?? 0,
+    ...(minScore === null ? {} : { examMinScore: minScore }),
+    ...(maxRank === null ? {} : { examMaxRank: maxRank }),
+  }
 }
 
 /** Programın miktarı: `%25` ya da `1.000,00 ₺`. */

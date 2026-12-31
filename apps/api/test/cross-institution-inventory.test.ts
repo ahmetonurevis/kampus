@@ -5162,6 +5162,52 @@ const FINANCE: Readonly<Record<string, Proof>> = {
       ),
     ]),
   ),
+  // Onur: bursluluk sınavı sonucu ve burs teklifi (ON-137; DOM-FIN-168).
+  ...Object.fromEntries(
+    (
+      [
+        ['liste', 'GET /api/v1/finance/scholarship-exam-results', "'listede B yok'"],
+        [
+          'gövde',
+          'POST /api/v1/finance/scholarship-exam-results',
+          "subject: { kind: 'prospect', id: 'test-b-aday' }",
+        ],
+        [
+          'gövde',
+          'POST /api/v1/finance/scholarship-exam-results/import',
+          'post(`${RESULTS}/import`, a.cookie, {',
+        ],
+        [
+          'kayıt',
+          'DELETE /api/v1/finance/scholarship-exam-results/:resultId',
+          'remove(`${RESULTS}/${String(theirs.id)}`, a.cookie',
+        ],
+        ['gövde', 'POST /api/v1/finance/scholarship-offers', 'resultId: theirs.id'],
+        [
+          'kayıt',
+          'POST /api/v1/finance/scholarship-offers/:offerId/send',
+          'command(`${offerUrl}/send`, a.cookie',
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/finance/scholarship-offers/:offerId/decide',
+          'command(`${offerUrl}/decide`, a.cookie',
+        ],
+        [
+          'kayıt',
+          'DELETE /api/v1/finance/scholarship-offers/:offerId',
+          'remove(offerUrl, a.cookie',
+        ],
+      ] as const
+    ).map(([kind, key, marker]) => [
+      key,
+      proof(kind)(
+        'finance-scholarship-offers.test.ts',
+        'DOM-FIN-168: başka kurumun sonucu, teklifi ve aday kaydı 404, B değişmez; listede B yok; institutionId etkisiz',
+        marker,
+      ),
+    ]),
+  ),
 }
 
 /**

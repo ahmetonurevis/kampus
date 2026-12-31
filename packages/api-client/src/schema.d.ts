@@ -3047,7 +3047,7 @@ export interface paths {
         put?: never;
         /**
          * Burs programı aç
-         * @description Şart, oran ya da tutar, süre, burslu sayısı ve kesilme koşullarıyla program açar (DOM-FIN-025). Oran ve tutardan yalnız biri verilir. Aynı yılda aynı ad 409 `scholarship_program_exists`. Bildirim günü işlenene kadar program kullanılamaz. Roller: `yonetici`.
+         * @description Şart, oran ya da tutar, süre, burslu sayısı ve kesilme koşullarıyla program açar (DOM-FIN-025). Oran ve tutardan yalnız biri verilir. İsteğe bağlı sınav eşikleri (`examMinScore`, `examMaxRank`) yalnız oranlı programda verilir ve burs teklifi önerisinde kullanılır (DOM-FIN-168). Aynı yılda aynı ad 409 `scholarship_program_exists`. Bildirim günü işlenene kadar program kullanılamaz. Roller: `yonetici`.
          */
         post: operations["createScholarshipProgram"];
         delete?: never;
@@ -3111,6 +3111,150 @@ export interface paths {
          */
         post: operations["recordScholarshipMebbis"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/scholarship-exam-results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Bursluluk sınavı sonuçlarını listele
+         * @description Sonuçlar yeni eğitim yılı önce, puan yüksekten; her satırda sonuçtan önerilen program (bildirilmiş, kontenjanı dolmamış, eşiği tutan en yüksek oranlı program; K-562) ve son teklif (durum bugüne göre, `expired` süresi doldu). `academicYear` süzer, `q` aday ya da sınav adında arar. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         */
+        get: operations["listScholarshipExamResults"];
+        put?: never;
+        /**
+         * Bursluluk sınavı sonucunu gir
+         * @description Sınav adı, günü, eğitim yılı, puan ve isteğe bağlı sıra. Kurumdaki aday ya da öğrenci (`subject`) seçilirse ad kayıttan alınır (başka kurumun kaydı 404); seçilmezse `candidateName` yazılır. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         */
+        post: operations["recordScholarshipExamResult"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/scholarship-exam-results/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bursluluk sınavı sonuçlarını CSV'den al
+         * @description Başlıklı CSV (`ad soyad;puan;sıra`; sıra isteğe bağlı, puan virgüllü olabilir), en çok 2.000 satır. Tek hatalı satırda hiçbir sonuç yazılmaz: 422 `scholarship_result_csv_invalid` (ileti satır numarasını verir). Aktarılan sonuçlar kurum kaydına bağlanmaz. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         */
+        post: operations["importScholarshipExamResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/scholarship-exam-results/{resultId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Bursluluk sınavı sonucunu sil
+         * @description Teklifi olmayan sonuç arşivlenir; teklifi olan 409 `scholarship_result_has_offer`. `If-Match` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         */
+        delete: operations["archiveScholarshipExamResult"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/scholarship-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Burs teklifi oluştur
+         * @description Sonuca taslak teklif: program sonucun eğitim yılının ve bildirilmiş olmalı (başka yılın ya da kurumun programı 404, bildirilmemiş 422 `scholarship_program_not_notified`); geçerlilik son günü bugünden en çok 90 gün sonra (422 `scholarship_offer_valid_until_past`, `scholarship_offer_valid_until_far`). Önerilen programdan farklı (ya da önerisiz sonuçta) program 5–500 karakter `overrideReason` ister (422 `scholarship_offer_reason_required`; denetimde alan adı). Sonucun açık teklifi varsa 409 `scholarship_offer_exists`. Kontenjan ayrılmaz. Yanıt sonuç satırıdır. `Idempotency-Key` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         */
+        post: operations["createScholarshipOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/scholarship-offers/{offerId}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Burs teklifini gönderildi yap
+         * @description Taslak teklif bugünle gönderilir; mektup PDF'i kurumun kanalıyla iletilir. Taslak değilse 409 `scholarship_offer_not_draft`, son günü geçmişse 422 `scholarship_offer_valid_until_past`. `If-Match` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         */
+        post: operations["sendScholarshipOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/scholarship-offers/{offerId}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Burs teklifinin kabul ya da reddini kaydet
+         * @description Yönetici veli ya da adayın kararını kanal ve günle onun adına kaydeder (K-564). Yalnız gönderilmiş ve süresi dolmamış teklifte (bugüne göre): süresi dolmuş 422 `scholarship_offer_expired`, gönderilmemiş ya da kararı kayıtlı 409 `scholarship_offer_not_sent`, karar günü gönderimden önce ya da gelecekte 422 `scholarship_offer_decided_date_invalid`. Kabul bursu atamaz: atama kesin kayıtta ya da yenilemede aynı programla yapılır (DOM-FIN-025, K-563). `If-Match` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         */
+        post: operations["decideScholarshipOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/scholarship-offers/{offerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Taslak burs teklifini sil
+         * @description Yalnız taslak arşivlenir; gönderilmiş teklif 409 `scholarship_offer_not_draft`. Yanıt sonuç satırıdır. `If-Match` zorunlu. Okuma: `yonetici`, `onburo`; yazma: `yonetici`. Modül `finance` (kapalıysa 403).
+         */
+        delete: operations["archiveScholarshipOffer"];
         options?: never;
         head?: never;
         patch?: never;
@@ -50851,6 +50995,10 @@ export interface operations {
                             capacity: number;
                             /** @description Bildirim günü (YYYY-MM-DD); boşsa kullanılamaz */
                             notifiedDate: string | null;
+                            /** @description Bursluluk sınavı en az puan eşiği (DOM-FIN-168) */
+                            examMinScore: number | null;
+                            /** @description Bursluluk sınavı en geç sıra eşiği (1 en iyi; DOM-FIN-168) */
+                            examMaxRank: number | null;
                             /** @description `If-Match` için kayıt sürümü */
                             version: number;
                             /** @description Atanmış burslu sayısı */
@@ -50955,6 +51103,8 @@ export interface operations {
                     percentBasisPoints?: number;
                     amountCents?: number;
                     capacity: number;
+                    examMinScore?: number;
+                    examMaxRank?: number;
                 };
             };
         };
@@ -50982,6 +51132,10 @@ export interface operations {
                             capacity: number;
                             /** @description Bildirim günü (YYYY-MM-DD); boşsa kullanılamaz */
                             notifiedDate: string | null;
+                            /** @description Bursluluk sınavı en az puan eşiği (DOM-FIN-168) */
+                            examMinScore: number | null;
+                            /** @description Bursluluk sınavı en geç sıra eşiği (1 en iyi; DOM-FIN-168) */
+                            examMaxRank: number | null;
                             /** @description `If-Match` için kayıt sürümü */
                             version: number;
                             /** @description Atanmış burslu sayısı */
@@ -51109,6 +51263,10 @@ export interface operations {
                             capacity: number;
                             /** @description Bildirim günü (YYYY-MM-DD); boşsa kullanılamaz */
                             notifiedDate: string | null;
+                            /** @description Bursluluk sınavı en az puan eşiği (DOM-FIN-168) */
+                            examMinScore: number | null;
+                            /** @description Bursluluk sınavı en geç sıra eşiği (1 en iyi; DOM-FIN-168) */
+                            examMaxRank: number | null;
                             /** @description `If-Match` için kayıt sürümü */
                             version: number;
                         };
@@ -51348,6 +51506,1187 @@ export interface operations {
                             mebbisRecordedDate: string | null;
                             /** @description `If-Match` için kayıt sürümü */
                             version: number;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    listScholarshipExamResults: {
+        parameters: {
+            query?: {
+                /** @description Sayfa numarası */
+                page?: number;
+                /** @description Sayfa boyutu (≤ 100) */
+                pageSize?: number;
+                academicYear?: number;
+                /** @description Aday ya da sınav adında arama */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            academicYear: number;
+                            examName: string;
+                            examDate: string;
+                            candidateName: string;
+                            score: number;
+                            rank: number | null;
+                            subjectKind: ("prospect" | "student") | null;
+                            subjectId: string | null;
+                            /** @enum {string} */
+                            source: "manual" | "csv";
+                            /** @description ON-136 başvurusu; bugün boş */
+                            applicationId: string | null;
+                            /** @description `If-Match` için sonuç sürümü */
+                            version: number;
+                            /** @description Sonuçtan önerilen program (K-562); okumada hesaplanır */
+                            suggestion: {
+                                programId: string;
+                                programName: string;
+                                percentBasisPoints: number;
+                            } | null;
+                            /** @description Arşivlenmemiş teklifi var; varsa sonuç silinmez */
+                            hasOffers: boolean;
+                            /** @description Son teklif */
+                            offer: {
+                                id: string;
+                                /**
+                                 * @description `expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)
+                                 * @enum {string}
+                                 */
+                                status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+                                /** @description Geçerlilik son günü (YYYY-MM-DD, dahil) */
+                                validUntilDate: string;
+                                sentDate: string | null;
+                                /** @description Kabul ya da ret günü */
+                                decidedDate: string | null;
+                                decisionChannel: ("in_person" | "phone" | "email" | "written") | null;
+                                /** @description Teklif anında önerilen program */
+                                suggestedProgramId: string | null;
+                                overrideReason: string | null;
+                                /** @description `If-Match` için teklif sürümü */
+                                version: number;
+                                program: {
+                                    id: string;
+                                    name: string;
+                                    /** @description Oran, on binde birlik */
+                                    percentBasisPoints: number | null;
+                                    /** @description Sabit tutar, kuruş */
+                                    amountCents: number | null;
+                                    conditions: string;
+                                    terminationConditions: string;
+                                    durationNote: string;
+                                };
+                            } | null;
+                        }[];
+                        meta: components["schemas"]["PageMeta"];
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    recordScholarshipExamResult: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    academicYear: number;
+                    examName: string;
+                    examDate: string;
+                    score: number;
+                    rank?: number;
+                    subject?: {
+                        /** @enum {string} */
+                        kind: "prospect" | "student";
+                        id: string;
+                    };
+                    candidateName?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            academicYear: number;
+                            examName: string;
+                            examDate: string;
+                            candidateName: string;
+                            score: number;
+                            rank: number | null;
+                            subjectKind: ("prospect" | "student") | null;
+                            subjectId: string | null;
+                            /** @enum {string} */
+                            source: "manual" | "csv";
+                            /** @description ON-136 başvurusu; bugün boş */
+                            applicationId: string | null;
+                            /** @description `If-Match` için sonuç sürümü */
+                            version: number;
+                            /** @description Sonuçtan önerilen program (K-562); okumada hesaplanır */
+                            suggestion: {
+                                programId: string;
+                                programName: string;
+                                percentBasisPoints: number;
+                            } | null;
+                            /** @description Arşivlenmemiş teklifi var; varsa sonuç silinmez */
+                            hasOffers: boolean;
+                            /** @description Son teklif */
+                            offer: {
+                                id: string;
+                                /**
+                                 * @description `expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)
+                                 * @enum {string}
+                                 */
+                                status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+                                /** @description Geçerlilik son günü (YYYY-MM-DD, dahil) */
+                                validUntilDate: string;
+                                sentDate: string | null;
+                                /** @description Kabul ya da ret günü */
+                                decidedDate: string | null;
+                                decisionChannel: ("in_person" | "phone" | "email" | "written") | null;
+                                /** @description Teklif anında önerilen program */
+                                suggestedProgramId: string | null;
+                                overrideReason: string | null;
+                                /** @description `If-Match` için teklif sürümü */
+                                version: number;
+                                program: {
+                                    id: string;
+                                    name: string;
+                                    /** @description Oran, on binde birlik */
+                                    percentBasisPoints: number | null;
+                                    /** @description Sabit tutar, kuruş */
+                                    amountCents: number | null;
+                                    conditions: string;
+                                    terminationConditions: string;
+                                    durationNote: string;
+                                };
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    importScholarshipExamResults: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    academicYear: number;
+                    examName: string;
+                    examDate: string;
+                    csv: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @description Yazılan sonuç sayısı */
+                            imported: number;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    archiveScholarshipExamResult: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                resultId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            /** @enum {boolean} */
+                            archived: true;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    createScholarshipOffer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Zorunlu. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); yoksa 400 `idempotency_key_required`. Aynı anahtar + aynı istek ilk yanıtı `Idempotent-Replayed: true` ile tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    resultId: string;
+                    /** Format: uuid */
+                    programId: string;
+                    validUntilDate: string;
+                    overrideReason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            academicYear: number;
+                            examName: string;
+                            examDate: string;
+                            candidateName: string;
+                            score: number;
+                            rank: number | null;
+                            subjectKind: ("prospect" | "student") | null;
+                            subjectId: string | null;
+                            /** @enum {string} */
+                            source: "manual" | "csv";
+                            /** @description ON-136 başvurusu; bugün boş */
+                            applicationId: string | null;
+                            /** @description `If-Match` için sonuç sürümü */
+                            version: number;
+                            /** @description Sonuçtan önerilen program (K-562); okumada hesaplanır */
+                            suggestion: {
+                                programId: string;
+                                programName: string;
+                                percentBasisPoints: number;
+                            } | null;
+                            /** @description Arşivlenmemiş teklifi var; varsa sonuç silinmez */
+                            hasOffers: boolean;
+                            /** @description Son teklif */
+                            offer: {
+                                id: string;
+                                /**
+                                 * @description `expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)
+                                 * @enum {string}
+                                 */
+                                status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+                                /** @description Geçerlilik son günü (YYYY-MM-DD, dahil) */
+                                validUntilDate: string;
+                                sentDate: string | null;
+                                /** @description Kabul ya da ret günü */
+                                decidedDate: string | null;
+                                decisionChannel: ("in_person" | "phone" | "email" | "written") | null;
+                                /** @description Teklif anında önerilen program */
+                                suggestedProgramId: string | null;
+                                overrideReason: string | null;
+                                /** @description `If-Match` için teklif sürümü */
+                                version: number;
+                                program: {
+                                    id: string;
+                                    name: string;
+                                    /** @description Oran, on binde birlik */
+                                    percentBasisPoints: number | null;
+                                    /** @description Sabit tutar, kuruş */
+                                    amountCents: number | null;
+                                    conditions: string;
+                                    terminationConditions: string;
+                                    durationNote: string;
+                                };
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sendScholarshipOffer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            academicYear: number;
+                            examName: string;
+                            examDate: string;
+                            candidateName: string;
+                            score: number;
+                            rank: number | null;
+                            subjectKind: ("prospect" | "student") | null;
+                            subjectId: string | null;
+                            /** @enum {string} */
+                            source: "manual" | "csv";
+                            /** @description ON-136 başvurusu; bugün boş */
+                            applicationId: string | null;
+                            /** @description `If-Match` için sonuç sürümü */
+                            version: number;
+                            /** @description Sonuçtan önerilen program (K-562); okumada hesaplanır */
+                            suggestion: {
+                                programId: string;
+                                programName: string;
+                                percentBasisPoints: number;
+                            } | null;
+                            /** @description Arşivlenmemiş teklifi var; varsa sonuç silinmez */
+                            hasOffers: boolean;
+                            /** @description Son teklif */
+                            offer: {
+                                id: string;
+                                /**
+                                 * @description `expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)
+                                 * @enum {string}
+                                 */
+                                status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+                                /** @description Geçerlilik son günü (YYYY-MM-DD, dahil) */
+                                validUntilDate: string;
+                                sentDate: string | null;
+                                /** @description Kabul ya da ret günü */
+                                decidedDate: string | null;
+                                decisionChannel: ("in_person" | "phone" | "email" | "written") | null;
+                                /** @description Teklif anında önerilen program */
+                                suggestedProgramId: string | null;
+                                overrideReason: string | null;
+                                /** @description `If-Match` için teklif sürümü */
+                                version: number;
+                                program: {
+                                    id: string;
+                                    name: string;
+                                    /** @description Oran, on binde birlik */
+                                    percentBasisPoints: number | null;
+                                    /** @description Sabit tutar, kuruş */
+                                    amountCents: number | null;
+                                    conditions: string;
+                                    terminationConditions: string;
+                                    durationNote: string;
+                                };
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decideScholarshipOffer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "accepted" | "rejected";
+                    /** @enum {string} */
+                    channel: "in_person" | "phone" | "email" | "written";
+                    decidedDate: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            academicYear: number;
+                            examName: string;
+                            examDate: string;
+                            candidateName: string;
+                            score: number;
+                            rank: number | null;
+                            subjectKind: ("prospect" | "student") | null;
+                            subjectId: string | null;
+                            /** @enum {string} */
+                            source: "manual" | "csv";
+                            /** @description ON-136 başvurusu; bugün boş */
+                            applicationId: string | null;
+                            /** @description `If-Match` için sonuç sürümü */
+                            version: number;
+                            /** @description Sonuçtan önerilen program (K-562); okumada hesaplanır */
+                            suggestion: {
+                                programId: string;
+                                programName: string;
+                                percentBasisPoints: number;
+                            } | null;
+                            /** @description Arşivlenmemiş teklifi var; varsa sonuç silinmez */
+                            hasOffers: boolean;
+                            /** @description Son teklif */
+                            offer: {
+                                id: string;
+                                /**
+                                 * @description `expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)
+                                 * @enum {string}
+                                 */
+                                status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+                                /** @description Geçerlilik son günü (YYYY-MM-DD, dahil) */
+                                validUntilDate: string;
+                                sentDate: string | null;
+                                /** @description Kabul ya da ret günü */
+                                decidedDate: string | null;
+                                decisionChannel: ("in_person" | "phone" | "email" | "written") | null;
+                                /** @description Teklif anında önerilen program */
+                                suggestedProgramId: string | null;
+                                overrideReason: string | null;
+                                /** @description `If-Match` için teklif sürümü */
+                                version: number;
+                                program: {
+                                    id: string;
+                                    name: string;
+                                    /** @description Oran, on binde birlik */
+                                    percentBasisPoints: number | null;
+                                    /** @description Sabit tutar, kuruş */
+                                    amountCents: number | null;
+                                    conditions: string;
+                                    terminationConditions: string;
+                                    durationNote: string;
+                                };
+                            } | null;
+                        };
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    archiveScholarshipOffer: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description İsteğe bağlı. Kullanıcı eylemi başına bir kez üretilen anahtar (UUID önerilir); aynı anahtar + aynı istek ilk yanıtı tekrarlar, farklı istek 422 `idempotency_key_reused`. 24 saat saklanır. */
+                "idempotency-key"?: string;
+                /** @description Zorunlu iyimser kilit: işlemin konusu olan kaydın okunan `version` değeri (ör. `"4"`); yoksa 400 `if_match_required`, tutmazsa 409 `version_conflict`. */
+                "if-match": string;
+            };
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            id: string;
+                            academicYear: number;
+                            examName: string;
+                            examDate: string;
+                            candidateName: string;
+                            score: number;
+                            rank: number | null;
+                            subjectKind: ("prospect" | "student") | null;
+                            subjectId: string | null;
+                            /** @enum {string} */
+                            source: "manual" | "csv";
+                            /** @description ON-136 başvurusu; bugün boş */
+                            applicationId: string | null;
+                            /** @description `If-Match` için sonuç sürümü */
+                            version: number;
+                            /** @description Sonuçtan önerilen program (K-562); okumada hesaplanır */
+                            suggestion: {
+                                programId: string;
+                                programName: string;
+                                percentBasisPoints: number;
+                            } | null;
+                            /** @description Arşivlenmemiş teklifi var; varsa sonuç silinmez */
+                            hasOffers: boolean;
+                            /** @description Son teklif */
+                            offer: {
+                                id: string;
+                                /**
+                                 * @description `expired`: gönderilmiş ve son günü geçmiş (bugüne göre hesaplanır, kabul edilemez)
+                                 * @enum {string}
+                                 */
+                                status: "draft" | "sent" | "accepted" | "rejected" | "expired";
+                                /** @description Geçerlilik son günü (YYYY-MM-DD, dahil) */
+                                validUntilDate: string;
+                                sentDate: string | null;
+                                /** @description Kabul ya da ret günü */
+                                decidedDate: string | null;
+                                decisionChannel: ("in_person" | "phone" | "email" | "written") | null;
+                                /** @description Teklif anında önerilen program */
+                                suggestedProgramId: string | null;
+                                overrideReason: string | null;
+                                /** @description `If-Match` için teklif sürümü */
+                                version: number;
+                                program: {
+                                    id: string;
+                                    name: string;
+                                    /** @description Oran, on binde birlik */
+                                    percentBasisPoints: number | null;
+                                    /** @description Sabit tutar, kuruş */
+                                    amountCents: number | null;
+                                    conditions: string;
+                                    terminationConditions: string;
+                                    durationNote: string;
+                                };
+                            } | null;
                         };
                     };
                 };

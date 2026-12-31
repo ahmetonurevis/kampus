@@ -85,6 +85,7 @@ import { registerFinanceRenewalRoutes } from './routes/finance-renewals.ts'
 import { registerFinanceScholarshipFundRoutes } from './routes/finance-scholarship-funds.ts'
 import { registerScholarshipRevocationRoutes } from './routes/finance-scholarship-revocation.ts'
 import { registerFinanceScholarshipRoutes } from './routes/finance-scholarships.ts'
+import { registerFinanceScholarshipOfferRoutes } from './routes/finance-scholarship-offers.ts'
 import { registerFinancePurchaseOrderRoutes } from './routes/finance-purchase-orders.ts'
 import { registerFinancePurchaseQuoteRoutes } from './routes/finance-purchase-quotes.ts'
 import { registerFinancePurchaseReceiptRoutes } from './routes/finance-purchase-receipts.ts'
@@ -412,6 +413,12 @@ export const REDACTED_PATHS = [
   // kvkk: Ç — "diğer" diyetin kısa açıklaması (DOM-FIN-164, ON-150); serbest metin.
   'dietNote',
   '*.dietNote',
+  // kvkk: K — bursluluk sınavına girenin adı ve öneriden farklı program gerekçesi (DOM-FIN-168,
+  // ON-137); serbest metin.
+  'candidateName',
+  '*.candidateName',
+  'overrideReason',
+  '*.overrideReason',
   // kvkk: K/Ç — personel self-servisi değişiklik talebi (DOM-FIN-166, ON-189): acil durum kişileri,
   // önerilen değerler, ret gerekçesi ve maskeli IBAN; tam IBAN, adres ve telefon yukarıda `iban`,
   // `address`, `phone`, hesap sahibi `accountHolder`.
@@ -651,6 +658,7 @@ export async function buildApp(options: BuildAppOptions): Promise<App> {
   registerFinanceReminderRoutes(app)
   registerFinanceRenewalRoutes(app)
   registerFinanceScholarshipRoutes(app)
+  registerFinanceScholarshipOfferRoutes(app)
   registerScholarshipRevocationRoutes(app)
   registerFinanceScholarshipFundRoutes(app)
   registerFinanceFreeTuitionRoutes(app)

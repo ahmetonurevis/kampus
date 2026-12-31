@@ -9,7 +9,7 @@ import { DomainError } from './errors.ts'
 /**
  * Burs programı (docs/domain/finans.md DOM-FIN-025; IST-105). Burs indirim değildir, %50 tavanına
  * girmez (DOM-FIN-021) ve yalnız tanımlı programdan atanır. Bildirilmemiş program kullanılamaz.
- * Burs sınavı, kesilme ve geri isteme henüz yoktur (ON-136, ON-283).
+ * Burs sınavı başvurusu henüz yoktur (ON-136); sınav sonucu ve teklif `finance-scholarship-offers.ts`.
  */
 
 const BASIS = 10_000
@@ -19,6 +19,20 @@ const text = (message: string, max: number) =>
     .trim()
     .min(2, message)
     .max(max, `En fazla ${String(max)} karakter girebilirsiniz.`)
+
+/** Sınav puanı: 0–99.999,99, en çok iki ondalık (DOM-FIN-168). */
+export const scholarshipScoreSchema = z
+  .number('Puanı girin.')
+  .min(0, 'Puan 0 ya da daha büyük olmalı.')
+  .max(99_999.99, 'Puan en çok 99.999,99 olabilir.')
+  .refine((value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-6, {
+    message: 'Puan en çok iki ondalık basamak içerebilir.',
+  })
+export const scholarshipRankSchema = z
+  .number('Sıralamayı girin.')
+  .int('Sıralama tam sayı olmalı.')
+  .min(1, 'Sıralama 1 ya da daha büyük olmalı.')
+  .max(1_000_000, 'Sıralama en çok 1.000.000 olabilir.')
 
 export const createScholarshipProgramSchema = z
   .strictObject({
@@ -31,11 +45,20 @@ export const createScholarshipProgramSchema = z
     percentBasisPoints: z.number().int().min(1).max(BASIS).optional(),
     amountCents: z.number().int().min(1).max(100_000_000_00).optional(),
     capacity: z.number('Burslu sayısını girin.').int().min(1).max(100_000),
+    /** Bursluluk sınavı eşiği (DOM-FIN-168, K-562): en az puan ve/veya en geç sıra. */
+    examMinScore: scholarshipScoreSchema.optional(),
+    examMaxRank: scholarshipRankSchema.optional(),
   })
   .refine((data) => (data.percentBasisPoints === undefined) !== (data.amountCents === undefined), {
     message: 'Burs miktarını oran ya da tutar olarak girin.',
     path: ['percentBasisPoints'],
   })
+  .refine(
+    (data) =>
+      data.percentBasisPoints !== undefined ||
+      (data.examMinScore === undefined && data.examMaxRank === undefined),
+    { message: 'Sınav eşiği yalnız oranlı burs programında verilir.', path: ['examMinScore'] },
+  )
 export type CreateScholarshipProgramInput = z.input<typeof createScholarshipProgramSchema>
 
 export const notifyScholarshipProgramSchema = z.strictObject({ notifiedDate: daySchema })

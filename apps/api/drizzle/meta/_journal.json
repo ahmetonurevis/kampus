@@ -1247,6 +1247,13 @@
       "when": 1795469577244,
       "tag": "0177_create_staff_change_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 178,
+      "version": "7",
+      "when": 1798697912273,
+      "tag": "0178_create_scholarship_offers",
+      "breakpoints": true
     }
   ]
 }

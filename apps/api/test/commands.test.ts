@@ -366,6 +366,11 @@ const ONUR_IDEMPOTENT_ENDPOINTS = [
   // Personelin kendi izin talebi; yönetici talebi gibi çift gönderim ikinci talebi açmaz
   // (routes/finance-staff-self-service.ts; DOM-FIN-166, ON-189).
   'POST /api/v1/finance/my-leave-requests',
+  // Bursluluk sınavı sonucu, CSV aktarımı ve burs teklifi; çift tıklama ikinci sonucu ya da
+  // teklifi yazmaz (routes/finance-scholarship-offers.ts; DOM-FIN-168, ON-137).
+  'POST /api/v1/finance/scholarship-exam-results',
+  'POST /api/v1/finance/scholarship-exam-results/import',
+  'POST /api/v1/finance/scholarship-offers',
 ]
 // Onur: kayıt ve finans sonu
 

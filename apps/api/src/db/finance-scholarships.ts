@@ -20,6 +20,8 @@ const PROGRAM_COLUMNS = {
   amountCents: scholarshipPrograms.amountCents,
   capacity: scholarshipPrograms.capacity,
   notifiedDate: scholarshipPrograms.notifiedDate,
+  examMinScore: scholarshipPrograms.examMinScore,
+  examMaxRank: scholarshipPrograms.examMaxRank,
   version: scholarshipPrograms.version,
 }
 const AWARD_COLUMNS = {
@@ -43,6 +45,8 @@ export type StoredScholarshipProgram = {
   amountCents: number | null
   capacity: number
   notifiedDate: string | null
+  examMinScore: number | null
+  examMaxRank: number | null
   version: number
 }
 export type StoredScholarshipAward = {
@@ -119,7 +123,11 @@ export async function listScholarshipPrograms(
 export async function insertScholarshipProgram(
   tx: Database,
   institutionId: string,
-  input: Omit<StoredScholarshipProgram, 'version' | 'notifiedDate'> & { now: Date },
+  input: Omit<
+    StoredScholarshipProgram,
+    'version' | 'notifiedDate' | 'examMinScore' | 'examMaxRank'
+  > &
+    Partial<Pick<StoredScholarshipProgram, 'examMinScore' | 'examMaxRank'>> & { now: Date },
 ): Promise<void> {
   const { now, ...program } = input
   await tx

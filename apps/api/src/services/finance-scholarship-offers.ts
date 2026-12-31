@@ -15,6 +15,10 @@ import {
   suggestScholarshipProgram,
 } from '@kampus/school-core/lib/finance-scholarship-offers.ts'
 import { dayKey } from '@kampus/school-core/lib/format.ts'
+import {
+  linkScholarshipResultRows,
+  planResultApplication,
+} from '@kampus/school-core/lib/prospect-scholarship-exams.ts'
 
 import type { Database } from '../db/client.ts'
 import {
@@ -31,17 +35,24 @@ import {
   type StoredScholarshipOffer,
   type StoredScholarshipResult,
 } from '../db/finance-scholarship-offers.ts'
+import { findResultApplications } from '../db/prospect-scholarship-exams.ts'
 import { foldSearch } from '../db/text-search.ts'
 import { ConflictError, NotFoundError } from '../errors.ts'
 import type { ServiceContext } from '../plugins/authenticate.ts'
-import { runCommand, type CommandResponse, type IdempotencyRequest } from './operation-runner.ts'
+import {
+  mapOperationError,
+  runCommand,
+  type CommandResponse,
+  type IdempotencyRequest,
+} from './operation-runner.ts'
 import { auditWork } from './task-work.ts'
 
 /**
  * Bursluluk sınavı sonucu ve burs teklifi servisi (DOM-FIN-168; ON-137; K-562…K-564). Kural core
  * `lib/finance-scholarship-offers.ts`'tedir. Öneri ve "süresi doldu" okumada hesaplanır. Kabul bursu
  * atamaz; atama kesin kayıtta ya da yenilemede aynı programla yapılır (DOM-FIN-025). Denetime alan
- * adları düşer; gerekçe metni yazılmaz.
+ * adları düşer; gerekçe metni yazılmaz. Bursluluk başvurusu (ON-136, K-567) elle girişte
+ * `applicationId`, CSV'de başvuru numarasıyla bağlanır; ad ve aday bağı başvurudan gelir.
  */
 
 const RESULT = 'scholarship_exam_results'
@@ -136,7 +147,16 @@ export async function listScholarshipResultsFor(
   return { items: await present(ctx.db, ctx, items), total }
 }
 
-/** Sonucu elle girer; aday ya da öğrenci seçildiyse ad kayıttan alınır (başka kurum 404). 201. */
+/** Sonucun kimlik alanları: aday/öğrenci kaydı, yazılı ad ya da başvuru. */
+type ResultIdentity = Pick<
+  StoredScholarshipResult,
+  'candidateName' | 'subjectKind' | 'subjectId' | 'applicationId'
+>
+
+/**
+ * Sonucu elle girer; aday ya da öğrenci seçildiyse ad kayıttan, başvuru seçildiyse ad ve aday bağı
+ * başvurudan alınır (başka kurum 404; K-567). 201.
+ */
 export function recordScholarshipResultCommand(
   ctx: ServiceContext,
   input: unknown,
@@ -152,14 +172,30 @@ export function recordScholarshipResultCommand(
       collections: [],
       entity: { type: RESULT, id },
       load: async (tx) => {
+        if (data.applicationId !== undefined) {
+          const [application] = await findResultApplications(tx, ctx.institutionId, {
+            ids: [data.applicationId],
+          })
+          if (application === undefined) throw new NotFoundError()
+          return {
+            run: (): ResultIdentity => planResultApplication(application, data.academicYear),
+          }
+        }
         const subjectName =
           data.subject === undefined
             ? null
             : await findResultSubjectName(tx, ctx.institutionId, data.subject)
         if (data.subject !== undefined && subjectName === null) throw new NotFoundError()
-        return { run: () => ({ candidateName: subjectName ?? data.candidateName ?? '' }) }
+        return {
+          run: (): ResultIdentity => ({
+            candidateName: subjectName ?? data.candidateName ?? '',
+            subjectKind: data.subject?.kind ?? null,
+            subjectId: data.subject?.id ?? null,
+            applicationId: null,
+          }),
+        }
       },
-      after: async (tx, { candidateName }) => {
+      after: async (tx, { candidateName, subjectKind, subjectId, applicationId }) => {
         await insertScholarshipResults(
           tx,
           ctx.institutionId,
@@ -172,10 +208,10 @@ export function recordScholarshipResultCommand(
               candidateName,
               score: data.score,
               rank: data.rank ?? null,
-              subjectKind: data.subject?.kind ?? null,
-              subjectId: data.subject?.id ?? null,
+              subjectKind,
+              subjectId,
               source: 'manual',
-              applicationId: null,
+              applicationId,
               recordedByUserId: ctx.actor.userId,
             },
           ],
@@ -188,7 +224,8 @@ export function recordScholarshipResultCommand(
           'candidateName',
           'score',
           ...(data.rank === undefined ? [] : ['rank']),
-          ...(data.subject === undefined ? [] : ['subjectKind', 'subjectId']),
+          ...(subjectKind === null ? [] : ['subjectKind', 'subjectId']),
+          ...(applicationId === null ? [] : ['applicationId']),
         ])
         body = { data: await presentOne(tx, ctx, id) }
       },
@@ -198,7 +235,10 @@ export function recordScholarshipResultCommand(
   )
 }
 
-/** CSV'deki bütün satırları tek işlemde yazar; hatalı satırda hiçbiri yazılmaz. 201. */
+/**
+ * CSV'deki bütün satırları tek işlemde yazar; hatalı satırda hiçbiri yazılmaz. Başvuru numaralı
+ * satır başvuruya bağlanır (K-567); numarasız satır kayda bağlanmaz. 201.
+ */
 export function importScholarshipResultsCommand(
   ctx: ServiceContext,
   input: unknown,
@@ -212,7 +252,23 @@ export function importScholarshipResultsCommand(
       action: 'scholarship_result.import',
       collections: [],
       entity: { type: RESULT, id: 'import' },
-      load: async () => ({ run: () => parseScholarshipResultsCsv(data.csv) }),
+      load: async (tx) => {
+        // Dosya hatası okuma adımında doğar; çalıştırıcı yalnız `run` hatasını çevirdiği için burada.
+        let parsed: ReturnType<typeof parseScholarshipResultsCsv>
+        try {
+          parsed = parseScholarshipResultsCsv(data.csv)
+        } catch (error) {
+          throw mapOperationError(error)
+        }
+        const numbers = parsed.flatMap((row) =>
+          row.applicationNo === null ? [] : [row.applicationNo],
+        )
+        const applications = await findResultApplications(tx, ctx.institutionId, { numbers })
+        const byNo = new Map(
+          applications.map((application) => [application.applicationNo, application]),
+        )
+        return { run: () => linkScholarshipResultRows(parsed, byNo, data.academicYear) }
+      },
       after: async (tx, rows) => {
         await insertScholarshipResults(
           tx,
@@ -225,10 +281,10 @@ export function importScholarshipResultsCommand(
             candidateName: row.candidateName,
             score: row.score,
             rank: row.rank,
-            subjectKind: null,
-            subjectId: null,
+            subjectKind: row.link?.subjectKind ?? null,
+            subjectId: row.link?.subjectId ?? null,
             source: 'csv',
-            applicationId: null,
+            applicationId: row.link?.applicationId ?? null,
             recordedByUserId: ctx.actor.userId,
           })),
           ctx.now,
@@ -240,6 +296,9 @@ export function importScholarshipResultsCommand(
           'candidateName',
           'score',
           'rank',
+          ...(rows.some((row) => row.link !== null)
+            ? ['applicationId', 'subjectKind', 'subjectId']
+            : []),
         ])
         body = { data: { imported: rows.length } }
       },

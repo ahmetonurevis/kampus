@@ -376,6 +376,11 @@ const ONUR_IDEMPOTENT_ENDPOINTS = [
   'POST /api/v1/finance/scholarship-exam-results',
   'POST /api/v1/finance/scholarship-exam-results/import',
   'POST /api/v1/finance/scholarship-offers',
+  // Bursluluk sınavı, oturumu ve başvurusu; çift tıklama ikinci sınavı, oturumu (takvim etkinliği)
+  // ya da başvuru numarasını açmaz (routes/prospect-scholarship-exams.ts; DOM-KAY-047, ON-136).
+  'POST /api/v1/prospects/scholarship-exams',
+  'POST /api/v1/prospects/scholarship-exams/{examId}/sessions',
+  'POST /api/v1/prospects/scholarship-exams/{examId}/applications',
 ]
 // Onur: kayıt ve finans sonu
 

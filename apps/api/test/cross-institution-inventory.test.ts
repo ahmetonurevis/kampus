@@ -5110,6 +5110,58 @@ const FINANCE: Readonly<Record<string, Proof>> = {
       ),
     ]),
   ),
+  // Onur: tanıtım günü, kayıt, katılım ve adaya dönüşüm (ON-135; DOM-KAY-046).
+  ...Object.fromEntries(
+    (
+      [
+        ['liste', 'GET /api/v1/prospects/open-days', 'get(BASE, a.admin)'],
+        [
+          'gövde',
+          'POST /api/v1/prospects/open-days',
+          "call('POST', BASE, a.admin, { ...OPEN_DAY, institutionId: b.id }",
+        ],
+        ['kayıt', 'GET /api/v1/prospects/open-days/:openDayId', 'get(bUrl, a.admin)'],
+        ['kayıt', 'PATCH /api/v1/prospects/open-days/:openDayId', "call('PATCH', bUrl, a.admin"],
+        [
+          'kayıt',
+          'GET /api/v1/prospects/open-days/:openDayId/registrations',
+          'get(`${bUrl}/registrations`, a.admin)',
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/open-days/:openDayId/registrations',
+          'register(a, bDay.id)',
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/open-days/:openDayId/registrations/:registrationId/attendance',
+          "regUrl(bDay.id, bReg.id, 'attendance')",
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/open-days/:openDayId/registrations/:registrationId/cancel',
+          "regUrl(bDay.id, bReg.id, 'cancel')",
+        ],
+        [
+          'kayıt',
+          'POST /api/v1/prospects/open-days/:openDayId/registrations/:registrationId/convert',
+          "regUrl(bDay.id, bReg.id, 'convert')",
+        ],
+        [
+          'kayıt',
+          'GET /api/v1/prospects/:prospectId/open-days',
+          '`/api/v1/prospects/${String(bProspectId)}/open-days`',
+        ],
+      ] as const
+    ).map(([kind, key, marker]) => [
+      key,
+      proof(kind)(
+        'prospect-open-days.test.ts',
+        'DOM-KAY-046: başka kurumun tanıtım günü, kaydı ve adayı 404',
+        marker,
+      ),
+    ]),
+  ),
 }
 
 /**

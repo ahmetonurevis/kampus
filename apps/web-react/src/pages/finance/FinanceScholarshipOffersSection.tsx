@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useId, useMemo, useState, type ChangeEvent, type ComponentProps } from 'react'
-import { Controller, useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch, type UseFormReturn } from 'react-hook-form'
 import {
   useArchiveScholarshipOffer,
   useArchiveScholarshipResult,
@@ -14,6 +14,10 @@ import {
   type ScholarshipResultRow,
 } from '@kampus/react-shared/use-finance-scholarship-offers.ts'
 import { useScholarshipPrograms } from '@kampus/react-shared/use-finance-scholarships.ts'
+import {
+  useScholarshipApplications,
+  useScholarshipExams,
+} from '@kampus/react-shared/use-prospect-scholarship-exams.ts'
 import {
   SCHOLARSHIP_DECISION_CHANNEL_LABELS,
   SCHOLARSHIP_DECISION_CHANNELS,
@@ -37,6 +41,7 @@ import { useListState } from '@/hooks/use-list-state.ts'
 import { saveBlob } from '@/lib/download.ts'
 import { ACTIONS_KEY } from '@/lib/list-view.ts'
 import { notify } from '@/lib/notify.ts'
+import { applicationOptionLabel } from '../crm/prospect-scholarship-exam-forms.ts'
 import { PdfDialogButton } from './CorporateParts.tsx'
 import {
   awardHint,
@@ -389,11 +394,14 @@ function ResultModal({ years, onClose }: { years: Years; onClose: () => void }) 
                 <NativeSelectOption value="prospect">Kayıtlı aday</NativeSelectOption>
                 <NativeSelectOption value="student">Öğrenci</NativeSelectOption>
                 <NativeSelectOption value="external">Dışarıdan katılan</NativeSelectOption>
+                <NativeSelectOption value="application">Bursluluk başvurusu</NativeSelectOption>
               </NativeSelect>
             )}
           </FormField>
         </div>
-        {kind === 'external' ? (
+        {kind === 'application' ? (
+          <ResultApplicationPicker form={form} years={years} disabled={busy} />
+        ) : kind === 'external' ? (
           <FormField id="sonuc-ad" label="Adı soyadı" error={errors.candidateName}>
             {(control) => (
               <Input {...control} {...form.register('candidateName')} disabled={busy} />
@@ -434,6 +442,99 @@ function ResultModal({ years, onClose }: { years: Years; onClose: () => void }) 
         ) : null}
       </form>
     </Modal>
+  )
+}
+
+/**
+ * Sonucu bursluluk başvurusuna bağlar (DOM-KAY-047, K-567): sınav seçilince sınav adı ve yılı,
+ * başvuru seçilince sınav günü (oturumun günü) dolar; listede yalnız sonucu girilmemiş etkin
+ * başvurular vardır.
+ */
+function ResultApplicationPicker({
+  form,
+  years,
+  disabled,
+}: {
+  form: UseFormReturn<ResultFormValues>
+  years: Years
+  disabled: boolean
+}) {
+  const examId = useWatch({ control: form.control, name: 'scholarshipExamId' })
+  const exams = useScholarshipExams({ pageSize: 100 })
+  const applications = useScholarshipApplications(examId === '' ? null : examId, {
+    pageSize: 100,
+    status: 'active',
+    withoutResult: 'true',
+  })
+  const errors = form.formState.errors
+  const choose = (id: string) => {
+    form.setValue('subjectId', '')
+    const exam = exams.data?.data.find((item) => item.id === id)
+    if (!exam) return
+    form.setValue('examName', exam.name, { shouldValidate: true })
+    const first = exam.sessions[0]
+    if (first) form.setValue('examDate', first.date, { shouldValidate: true })
+    if ((years as readonly number[]).includes(exam.academicYear))
+      form.setValue('academicYear', String(exam.academicYear))
+  }
+  const failure = exams.error ?? applications.error
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <FormField id="sonuc-bursluluk" label="Bursluluk sınavı">
+        {(control) => (
+          <NativeSelect
+            {...control}
+            {...form.register('scholarshipExamId', {
+              onChange: (event: ChangeEvent<HTMLSelectElement>) => choose(event.target.value),
+            })}
+            className="w-full"
+            disabled={disabled || !exams.data}
+          >
+            <NativeSelectOption value="">
+              {exams.data ? 'Sınavı seçin' : 'Sınavlar yükleniyor…'}
+            </NativeSelectOption>
+            {exams.data?.data.map((item) => (
+              <NativeSelectOption key={item.id} value={item.id}>
+                {item.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        )}
+      </FormField>
+      <FormField id="sonuc-basvuru" label="Başvuru" error={errors.subjectId}>
+        {(control) => (
+          <NativeSelect
+            {...control}
+            {...form.register('subjectId', {
+              // Sınav günü başvurunun oturumundandır (birden çok oturumlu sınav).
+              onChange: (event: ChangeEvent<HTMLSelectElement>) => {
+                const day = applications.data?.data.find((item) => item.id === event.target.value)
+                  ?.session?.date
+                if (day) form.setValue('examDate', day, { shouldValidate: true })
+              },
+            })}
+            className="w-full"
+            disabled={disabled || examId === '' || !applications.data}
+          >
+            <NativeSelectOption value="">
+              {applications.data?.data.length === 0
+                ? 'Sonucu girilmemiş başvuru yok'
+                : 'Başvuruyu seçin'}
+            </NativeSelectOption>
+            {applications.data?.data.map((item) => (
+              <NativeSelectOption key={item.id} value={item.id}>
+                {applicationOptionLabel(item)}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        )}
+      </FormField>
+      {failure ? (
+        <p role="alert" className="text-sm text-danger sm:col-span-2">
+          Başvurular yüklenemedi. Aday modülü kapalıysa sonucu aday ya da adla girin.
+        </p>
+      ) : null}
+    </div>
   )
 }
 
@@ -482,7 +583,7 @@ function ImportModal({ years, onClose }: { years: Years; onClose: () => void }) 
       open
       onOpenChange={(open) => (open ? undefined : onClose())}
       title="Sınav sonuçlarını CSV'den al"
-      description="Başlıklar: ad soyad; puan; sıra (sıra isteğe bağlı). Tek hatalı satırda hiçbir sonuç yazılmaz."
+      description="Başlıklar: ad soyad; puan; sıra; başvuru no (sıra ve başvuru no isteğe bağlı). Başvuru no yazılan satır bursluluk başvurusuna bağlanır, ad boş bırakılabilir. Tek hatalı satırda hiçbir sonuç yazılmaz."
       footer={
         <>
           <Button variant="secondary" onClick={onClose} disabled={busy}>
